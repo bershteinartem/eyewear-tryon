@@ -8,7 +8,7 @@
 npm install
 npm run assets        # копирует wasm MediaPipe в public/mediapipe/wasm
 npm run dev           # http://localhost:5173 демо-магазин, /pages/debug.html отладка
-npm test              # 30 unit-тестов: калибровка, посадка, форма лица, каталог
+npm test              # 37 unit-тестов: калибровка, посадка, фильтр позы, форма лица, каталог, дужки
 npm run build         # dist/widget: виджет + модели + MediaPipe, готово к выгрузке
 npm run package:wp    # dist/eyewear-tryon-wp.zip: плагин WordPress/WooCommerce с виджетом внутри
 npm run models        # пересобрать 3D-оправы в Blender (нужен /Applications/Blender.app)
@@ -77,8 +77,8 @@ EyewearTryOn.on('faceShape', (d) => console.log(d));  // open, close, ready, fac
 ```
 
 - `shape`: rectangle, square, round, oval, cat_eye, aviator, browline, wayfarer
-- `front` / `temples` / `metal`: acetate_black, acetate_tortoise, acetate_havana, acetate_honey, acetate_crystal, acetate_burgundy, metal_gold, metal_silver, metal_gunmetal, metal_rose
-- `lens`: clear, blue_light, sun_gray_gradient, sun_brown_gradient
+- `front` / `temples` / `metal`: acetate_black, acetate_tortoise, acetate_havana, acetate_honey, acetate_crystal, acetate_burgundy, acetate_navy, metal_gold, metal_silver, metal_gunmetal, metal_rose, metal_black
+- `lens`: clear, blue_light, sun_gray_gradient, sun_brown_gradient, sun_green
 - `size` строкой («52-18-140», «52□18 140») или объектом `{ lensWidth, bridge, templeLength, totalWidth }`
 - `model` необязателен: без него берётся базовая модель формы
 
@@ -112,8 +112,24 @@ EyewearTryOn.on('faceShape', (d) => console.log(d));  // open, close, ready, fac
 
 Кадры, точки лица и замеры не покидают браузер. Аналитика получает только события (форма лица, размер), если сайт сам на них подпишется. Текст согласия на экране примерки стоит показать юристу (152-ФЗ, биометрия).
 
+## Демо и деплой
+
+- Демо: https://eyewear-tryon-beryl.vercel.app (отладка: `?ewt-debug`, без теней: `?ewt-debug=noshadow`)
+- Код: https://github.com/bershteinartem/eyewear-tryon (приватный)
+- Vercel не связан с GitHub, выкладка вручную: `npx vercel build --prod && npx vercel deploy --prebuilt --prod`
+- `vercel.json` собирает `npm run assets && npm run build:site` в `dist/site`. `public/dev` (тестовые фото лиц) в сборку не попадает.
+
+## Отладка с телефона
+
+`?ewt-debug` показывает панель: частота камеры, время работы на кадр, режим маски волос, ступень качества, тени. Кнопка «Поделиться логом» сохраняет телеметрию последних 10 секунд (JSON), её можно проиграть на Mac через `pages/replay.html`.
+
 ## Что проверено и что нет
 
-Проверено: 30 unit-тестов (калибровка восстанавливает размер головы с точностью до 2%, посадка всех 8 оправ, форма лица, каталог); примерка на фото трёх разных людей; живой режим с подменённой камерой в Chromium; собранный бандл на чужой странице (сеть только к своему серверу); плагин в WordPress + WooCommerce, включая «В корзину».
+Проверено:
+- 37 unit-тестов: калибровка восстанавливает размер головы с точностью до 2%, посадка всех 8 оправ, SO(3)-фильтр позы, скрытие заушника за ухом;
+- повтор двух видео с поворотами до ±57°: дрожь в покое 0.25-0.29 мм, задержка на поворотах 1.5 мм;
+- iPhone 16/17 в Safari: 29 к/с без записи экрана, трекинг стабильный;
+- 7 оправ построены по фото реальных товаров Еврооптики (мост сходится с заявленным в пределах 0.7 мм), авиатор по форме RB 3025;
+- рендер в Chromium и WebKit, живой режим с подменённой камерой, плагин в WordPress + WooCommerce, включая «В корзину».
 
-Не проверено: настоящая камера на iPhone/Android, повороты головы больше 15°, производительность на слабых телефонах, точность размера и PD против замеров оптика.
+Не проверено: Android, слабые телефоны, точность размера и PD против замеров оптика.

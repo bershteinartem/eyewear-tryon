@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Eyewear try-on · debug</title>
+  <style>
+    :root { color-scheme: dark; font: 13px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; }
+    body { margin: 0; background: #111; color: #ddd; display: grid; grid-template-columns: 1fr 320px; height: 100vh; }
+    #stage { position: relative; overflow: hidden; background: #000; }
+    #stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+    #stage.mirror canvas { transform: scaleX(-1); }
+    #side { overflow: auto; padding: 12px; border-left: 1px solid #333; display: flex; flex-direction: column; gap: 10px; }
+    fieldset { border: 1px solid #333; border-radius: 6px; padding: 8px; }
+    legend { color: #9cf; }
+    pre { margin: 0; white-space: pre-wrap; }
+    button, select, input { font: inherit; }
+    .row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  </style>
+</head>
+<body>
+  <div id="stage" class="mirror">
+    <canvas id="gl"></canvas>
+    <canvas id="overlay"></canvas>
+  </div>
+  <div id="side">
+    <fieldset><legend>Источник</legend>
+      <div class="row">
+        <button id="cam">Камера</button>
+        <label>Фото <input id="file" type="file" accept="image/*" /></label>
+        <label><input id="mirror" type="checkbox" checked /> зеркало</label>
+      </div>
+    </fieldset>
+    <fieldset><legend>Оправа</legend>
+      <div class="row">
+        <select id="shape"></select>
+        <select id="finish"></select>
+        <select id="lens"></select>
+      </div>
+    </fieldset>
+    <fieldset><legend>Отладка</legend>
+      <div class="row">
+        <label><input id="dbgLm" type="checkbox" /> точки</label>
+        <label><input id="dbgOcc" type="checkbox" /> окклюдеры</label>
+        <label><input id="dbgGlasses" type="checkbox" checked /> очки</label>
+        <button id="recal">Перекалибровать</button>
+        <button id="shot">Снимок</button>
+      </div>
+    </fieldset>
+    <fieldset><legend>Статус</legend><pre id="stats">—</pre></fieldset>
+    <fieldset><legend>Лицо</legend><pre id="face">—</pre></fieldset>
+  </div>
+  <script type="module" src="./debug.ts"></script>
+</body>
+</html>

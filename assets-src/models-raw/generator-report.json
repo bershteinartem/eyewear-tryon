@@ -1,0 +1,154 @@
+{
+  "rectangle": {
+    "missing_nodes": [],
+    "triangles": 31356,
+    "lens_width_mm": 53.0,
+    "lens_height_mm": 41.7,
+    "lens_gap_mm": 20.0,
+    "front_total_width_mm": 143.27,
+    "visible_opening_mm": 49.77,
+    "checks": {
+      "nodes": true,
+      "lens_width": true,
+      "lens_height": true,
+      "bridge": true,
+      "triangles": true
+    },
+    "ok": true,
+    "file": "assets-src/models-raw/rectangle.glb",
+    "bytes": 911180
+  },
+  "square": {
+    "missing_nodes": [],
+    "triangles": 31296,
+    "lens_width_mm": 54.0,
+    "lens_height_mm": 44.1,
+    "lens_gap_mm": 18.0,
+    "front_total_width_mm": 139.67,
+    "visible_opening_mm": 49.74,
+    "checks": {
+      "nodes": true,
+      "lens_width": true,
+      "lens_height": true,
+      "bridge": true,
+      "triangles": true
+    },
+    "ok": true,
+    "file": "assets-src/models-raw/square.glb",
+    "bytes": 720176
+  },
+  "round": {
+    "missing_nodes": [],
+    "triangles": 24856,
+    "lens_width_mm": 54.0,
+    "lens_height_mm": 49.8,
+    "lens_gap_mm": 20.0,
+    "front_total_width_mm": 136.18,
+    "visible_opening_mm": 51.79,
+    "checks": {
+      "nodes": true,
+      "lens_width": true,
+      "lens_height": true,
+      "bridge": true,
+      "triangles": true
+    },
+    "ok": true,
+    "file": "assets-src/models-raw/round.glb",
+    "bytes": 770904
+  },
+  "oval": {
+    "missing_nodes": [],
+    "triangles": 25136,
+    "lens_width_mm": 53.0,
+    "lens_height_mm": 42.4,
+    "lens_gap_mm": 16.0,
+    "front_total_width_mm": 129.21,
+    "visible_opening_mm": 49.44,
+    "checks": {
+      "nodes": true,
+      "lens_width": true,
+      "lens_height": true,
+      "bridge": true,
+      "triangles": true
+    },
+    "ok": true,
+    "file": "assets-src/models-raw/oval.glb",
+    "bytes": 777068
+  },
+  "cat_eye": {
+    "missing_nodes": [],
+    "triangles": 30696,
+    "lens_width_mm": 55.0,
+    "lens_height_mm": 42.3,
+    "lens_gap_mm": 17.0,
+    "front_total_width_mm": 144.05,
+    "visible_opening_mm": 49.9,
+    "checks": {
+      "nodes": true,
+      "lens_width": true,
+      "lens_height": true,
+      "bridge": true,
+      "triangles": true
+    },
+    "ok": true,
+    "file": "assets-src/models-raw/cat_eye.glb",
+    "bytes": 896064
+  },
+  "aviator": {
+    "missing_nodes": [],
+    "triangles": 25240,
+    "lens_width_mm": 56.0,
+    "lens_height_mm": 47.99,
+    "lens_gap_mm": 13.01,
+    "front_total_width_mm": 126.89,
+    "visible_opening_mm": 52.03,
+    "checks": {
+      "nodes": true,
+      "lens_width": true,
+      "lens_height": true,
+      "bridge": true,
+      "triangles": true
+    },
+    "ok": true,
+    "file": "assets-src/models-raw/aviator.glb",
+    "bytes": 590356
+  },
+  "browline": {
+    "missing_nodes": [],
+    "triangles": 33852,
+    "lens_width_mm": 56.0,
+    "lens_height_mm": 40.9,
+    "lens_gap_mm": 18.0,
+    "front_total_width_mm": 144.66,
+    "visible_opening_mm": null,
+    "checks": {
+      "nodes": true,
+      "lens_width": true,
+      "lens_height": true,
+      "bridge": true,
+      "triangles": true
+    },
+    "ok": true,
+    "file": "assets-src/models-raw/browline.glb",
+    "bytes": 783024
+  },
+  "wayfarer": {
+    "missing_nodes": [],
+    "triangles": 31556,
+    "lens_width_mm": 53.0,
+    "lens_height_mm": 42.0,
+    "lens_gap_mm": 18.0,
+    "front_total_width_mm": 144.16,
+    "visible_opening_mm": 49.3,
+    "checks": {
+      "nodes": true,
+      "lens_width": true,
+      "lens_height": true,
+      "bridge": true,
+      "triangles": true
+    },
+    "ok": true,
+    "file": "assets-src/models-raw/wayfarer.glb",
+    "bytes": 726300
+  }
+}

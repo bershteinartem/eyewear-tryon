@@ -1,0 +1,273 @@
+{
+  "rectangle": {
+    "name_ru": "Прямоугольная",
+    "construction": "acetate",
+    "ref": "refs/rectangle.json",
+    "A": 52,
+    "DBL": 21,
+    "temple": 145,
+    "length_to_bend": 102,
+    "rim": {
+      "top": 5.0,
+      "bottom": 3.6
+    },
+    "depth": 4.6,
+    "bevel": 0.9,
+    "bridge": {
+      "cy": 10,
+      "h": 9
+    },
+    "hinge_y": 10,
+    "wrap_deg": 5,
+    "panto_deg": 8,
+    "lens_base": 4,
+    "temple_profile": "acetate_thick",
+    "material": {
+      "front": "acetate_tortoise",
+      "temples": "acetate_tortoise"
+    }
+  },
+  "square": {
+    "name_ru": "Квадратная",
+    "construction": "acetate",
+    "ref": "refs/square.json",
+    "A": 53,
+    "DBL": 19,
+    "temple": 145,
+    "length_to_bend": 102,
+    "rim": {
+      "top": 2.9,
+      "bottom": 2.3
+    },
+    "depth": 3.6,
+    "bevel": 0.7,
+    "bridge": {
+      "cy": 12,
+      "h": 6
+    },
+    "hinge_y": 14,
+    "wrap_deg": 5,
+    "panto_deg": 8,
+    "lens_base": 4,
+    "temple_profile": "acetate_slim",
+    "material": {
+      "front": "acetate_navy",
+      "temples": "acetate_navy"
+    }
+  },
+  "round": {
+    "name_ru": "Круглая",
+    "construction": "metal",
+    "ref": "refs/round.json",
+    "A": 53,
+    "DBL": 21,
+    "temple": 140,
+    "length_to_bend": 104,
+    "bridge": {
+      "type": "arch",
+      "y": 9.0,
+      "rise": 3.0
+    },
+    "hinge_y": 8.0,
+    "wrap_deg": 3,
+    "panto_deg": 8,
+    "lens_base": 4,
+    "pads": {
+      "y": -3.0
+    },
+    "material": {
+      "front": "metal_gold",
+      "temples": "metal_gold",
+      "tips": "acetate_tortoise"
+    }
+  },
+  "oval": {
+    "name_ru": "Овальная",
+    "construction": "metal",
+    "ref": "refs/oval.json",
+    "A": 52,
+    "DBL": 17,
+    "temple": 145,
+    "length_to_bend": 104,
+    "bridge": {
+      "type": "arch",
+      "y": 10.0,
+      "rise": 1.5
+    },
+    "hinge_y": 12.0,
+    "wrap_deg": 4,
+    "panto_deg": 8,
+    "lens_base": 4,
+    "pads": {
+      "y": -3.0
+    },
+    "material": {
+      "front": "metal_gold",
+      "temples": "metal_gold",
+      "tips": "acetate_tortoise"
+    }
+  },
+  "cat_eye": {
+    "name_ru": "Кошачий глаз",
+    "construction": "acetate",
+    "ref": "refs/cat_eye.json",
+    "A": 54,
+    "DBL": 18,
+    "temple": 135,
+    "length_to_bend": 98,
+    "rim": {
+      "top": 6.6,
+      "bottom": 4.2
+    },
+    "depth": 4.8,
+    "bevel": 1.0,
+    "bridge": {
+      "cy": 10,
+      "h": 8
+    },
+    "hinge_y": 13,
+    "wrap_deg": 6,
+    "panto_deg": 8,
+    "lens_base": 4,
+    "temple_profile": "acetate_thick",
+    "material": {
+      "front": "acetate_tortoise",
+      "temples": "acetate_tortoise"
+    }
+  },
+  "aviator": {
+    "name_ru": "Авиатор",
+    "construction": "metal",
+    "A": 55,
+    "B": 47,
+    "DBL": 14,
+    "temple": 135,
+    "length_to_bend": 100,
+    "contour": {
+      "spline": [
+        [
+          -0.4,
+          0.46
+        ],
+        [
+          0.0,
+          0.5
+        ],
+        [
+          0.32,
+          0.47
+        ],
+        [
+          0.5,
+          0.22
+        ],
+        [
+          0.44,
+          -0.14
+        ],
+        [
+          0.2,
+          -0.42
+        ],
+        [
+          -0.06,
+          -0.5
+        ],
+        [
+          -0.32,
+          -0.34
+        ],
+        [
+          -0.5,
+          0.08
+        ]
+      ]
+    },
+    "wire": {
+      "w": 1.25,
+      "d": 1.7
+    },
+    "bridge": {
+      "type": "double",
+      "y": 6.0,
+      "rise": 1.8,
+      "top_y": 19.0
+    },
+    "hinge_y": 16.0,
+    "wrap_deg": 4,
+    "panto_deg": 8,
+    "lens_base": 6,
+    "pads": {
+      "y": -2.0
+    },
+    "material": {
+      "front": "metal_black",
+      "temples": "metal_black",
+      "metal": "metal_black",
+      "tips": "acetate_black"
+    },
+    "_source": "Ray-Ban RB 3025 (euro-optica product 27278, 55-14-135): parametric contour, official size"
+  },
+  "browline": {
+    "name_ru": "Браулайн",
+    "construction": "browline",
+    "ref": "refs/browline.json",
+    "A": 55,
+    "DBL": 19,
+    "temple": 145,
+    "length_to_bend": 102,
+    "rim": {
+      "top": 2.8,
+      "bottom": 0
+    },
+    "depth": 4.0,
+    "bevel": 0.8,
+    "brow_cut": 0.12,
+    "bridge": {
+      "type": "arch",
+      "y": 9.0,
+      "rise": 2.0
+    },
+    "hinge_y": 14.5,
+    "wrap_deg": 5,
+    "panto_deg": 8,
+    "lens_base": 4,
+    "pads": {
+      "y": -3.0
+    },
+    "temple_profile": "acetate_slim",
+    "material": {
+      "front": "acetate_black",
+      "temples": "acetate_black",
+      "metal": "metal_gold"
+    }
+  },
+  "wayfarer": {
+    "name_ru": "Вайфарер",
+    "construction": "acetate",
+    "ref": "refs/wayfarer.json",
+    "A": 52,
+    "DBL": 19,
+    "temple": 145,
+    "length_to_bend": 100,
+    "rim": {
+      "top": 4.4,
+      "bottom": 4.0
+    },
+    "depth": 5.0,
+    "bevel": 1.0,
+    "bridge": {
+      "cy": 11,
+      "h": 10
+    },
+    "hinge_y": 14,
+    "wrap_deg": 6,
+    "panto_deg": 9,
+    "lens_base": 4,
+    "temple_profile": "acetate_thick",
+    "material": {
+      "front": "acetate_black",
+      "temples": "acetate_black"
+    }
+  }
+}

@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Примерка очков</title>
+  <style>html, body { margin: 0; height: 100%; background: transparent; }</style>
+</head>
+<body>
+  <!--
+    iframe mode for CMSs that strip scripts or have strict CSP (Tilda, some Bitrix templates).
+    Parent page: <iframe src=".../embed.html?product=ID&catalog=URL&origin=https://shop.ru" allow="camera; fullscreen"></iframe>
+    Events are posted to the parent as { source: 'eyewear-tryon', v: 1, type, payload }.
+  -->
+  <script type="module">
+    import api from './eyewear-tryon.js';
+    const q = new URLSearchParams(location.search);
+    const origin = q.get('origin');
+    await api.init({
+      catalogUrl: q.get('catalog') || undefined,
+      allowedOrigins: origin ? [origin] : undefined,
+      // the parent decides what "add to cart" means; the widget only reports it
+      onAddToCart: () => undefined,
+    });
+    if (q.get('autostart') !== 'none') {
+      api.open({ productId: q.get('product') || undefined, mode: q.get('autostart') === 'camera' ? 'camera' : undefined });
+    }
+  </script>
+</body>
+</html>

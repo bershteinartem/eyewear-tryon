@@ -1,0 +1,21 @@
+node_modules
+dist
+.DS_Store
+test-results
+playwright-report
+*.log
+public/mediapipe/wasm
+tests/fixtures-local
+public/dev
+
+# personal face videos (biometric data), never commit
+исходники лица/
+*.MOV
+*.mov
+generator/.venv
+assets-src/products
+
+# python caches, deploy tool state
+__pycache__/
+*.pyc
+.vercel

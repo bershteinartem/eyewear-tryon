@@ -2,6 +2,7 @@
 export { TryOnEngine } from '../core/engine';
 export { createMediaPipeDetector } from '../core/tracking/detector';
 export { analyzeFace, rankFrames, FACE_SHAPE_RU, FRAME_SHAPE_RU } from '../core/faceShape';
+export { estimateTotalWidth } from '../core/faceShape/recommend';
 export { setTextureBase } from '../core/render/materials';
 
 import { poseFromMatrix } from '../core/calibration/headModel';

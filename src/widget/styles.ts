@@ -175,6 +175,8 @@ button { font: inherit; color: inherit; }
 .btn.ghost { background: transparent; color: var(--ewt-ink); }
 .btn[disabled] { opacity: 0.5; cursor: default; }
 .disclaimer { padding: 0 1rem; font-size: 0.75rem; color: var(--ewt-muted); }
+.fit-note { margin-bottom: 0.25rem; }
+.fit-note + .disclaimer { margin-top: 0; }
 
 /* full-panel screens: intro, loading, errors */
 .screen {

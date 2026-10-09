@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { Calibrator } from '../src/core/calibration/calibrator';
-import { fitGlasses } from '../src/core/fitting/fit';
+import { FIT_SCALE_MAX, FIT_SCALE_MIN, FRAME_TO_TEMPLE_RATIO, fitGlasses, fitScale, idealFrameWidthMm, scaleMeta } from '../src/core/fitting/fit';
+import { readFileSync } from 'node:fs';
 import { LM } from '../src/core/tracking/landmarks';
 import { readFitMeta } from './glb';
 import { syntheticObservation } from './synthetic';
@@ -64,3 +65,55 @@ describe('fitGlasses', () => {
     expect(Math.acos(Math.min(1, cos)) * 180 / Math.PI).toBeLessThan(1);
   });
 });
+
+describe('frame size adapted to the face', () => {
+  const report = JSON.parse(readFileSync('assets-src/models-raw/generator-report.json', 'utf8')) as Record<string, { front_total_width_mm: number }>;
+
+  it('targets a fixed fraction of the face width at landmarks 127/356', () => {
+    for (const w of [0.93, 1, 1.08]) {
+      const h = head(1, [w, 1, 1]);
+      const temples = Math.abs(h[LM.leftTemple * 3] - h[LM.rightTemple * 3]);
+      expect(idealFrameWidthMm(h)).toBeCloseTo(temples * FRAME_TO_TEMPLE_RATIO, 6);
+    }
+    // an average adult head (k = 1) gets an average adult frame
+    expect(idealFrameWidthMm(head())).toBeGreaterThan(132);
+    expect(idealFrameWidthMm(head())).toBeLessThan(146);
+  });
+
+  it('limits the scale so a frame keeps its character', () => {
+    expect(fitScale(130, 143)).toBeCloseTo(130 / 143, 6);
+    expect(fitScale(90, 143)).toBe(FIT_SCALE_MIN);
+    expect(fitScale(170, 130)).toBe(FIT_SCALE_MAX);
+    expect(fitScale(0, 140)).toBe(1);
+  });
+
+  it('scales the front width and height, keeps depth, temples and angles', () => {
+    const meta = readFitMeta('public/models/rectangle.glb');
+    const m = scaleMeta(meta, 0.9);
+    expect(m.lensWidth).toBeCloseTo(meta.lensWidth * 0.9, 9);
+    expect(m.hingeL[0]).toBeCloseTo(meta.hingeL[0] * 0.9, 9);
+    expect(m.hingeL[1]).toBeCloseTo(meta.hingeL[1] * 0.9, 9);
+    expect(m.padContactR[2]).toBe(meta.padContactR[2]);
+    expect(m.templeLength).toBe(meta.templeLength);
+    expect(m.pantoDeg).toBe(meta.pantoDeg);
+    expect(m.wrapDeg).toBe(meta.wrapDeg);
+  });
+
+  for (const shape of SHAPES) {
+    it(`shows ${shape} in the wearer's size and still seats it`, () => {
+      for (const k of [0.9, 1, 1.08]) {
+        const h = head(k);
+        const meta = readFitMeta(`public/models/${shape}.glb`);
+        const front = report[shape].front_total_width_mm;
+        const s = fitScale(idealFrameWidthMm(h), front);
+        if (s > FIT_SCALE_MIN && s < FIT_SCALE_MAX) expect(front * s).toBeCloseTo(idealFrameWidthMm(h), 6);
+        const f = fitGlasses(h, scaleMeta(meta, s));
+        expect(f.padsOnSkin).toBe(true);
+        expect(f.vertexDistanceMm).toBeGreaterThanOrEqual(8.9);
+        // the size change must not push the frame away from the eyes
+        expect(f.vertexDistanceMm).toBeLessThan(fitGlasses(h, meta).vertexDistanceMm + 2.5);
+      }
+    });
+  }
+});
+

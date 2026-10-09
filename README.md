@@ -114,7 +114,7 @@ EyewearTryOn.on('faceShape', (d) => console.log(d));  // open, close, ready, fac
 
 ## Демо и деплой
 
-- Демо: https://eyewear-tryon-beryl.vercel.app (отладка: `?ewt-debug`, без теней: `?ewt-debug=noshadow`)
+- Демо: https://eyewear-tryon-beryl.vercel.app (отладка: `?ewt-debug`)
 - Код: https://github.com/bershteinartem/eyewear-tryon (приватный)
 - Vercel не связан с GitHub, выкладка вручную: `npx vercel build --prod && npx vercel deploy --prebuilt --prod`
 - `vercel.json` собирает `npm run assets && npm run build:site` в `dist/site`. `public/dev` (тестовые фото лиц) в сборку не попадает.

@@ -98,6 +98,7 @@ const TEMPLATE = /* html */ `
         <button class="btn secondary" data-act="shot" aria-label="${RU.screenshot}">${ICONS.shot}</button>
         <button class="btn primary" data-act="cart"></button>
       </div>
+      <p class="disclaimer fit-note" hidden></p>
       <p class="disclaimer">${RU.approxModel}</p>
     </div>
       <div class="sheet-wrap" hidden>
@@ -368,6 +369,7 @@ export class TryOnModal {
     engine.on('calibration', (p, hint) => this.onCalibrationProgress(p, hint));
     engine.on('calibrated', (r) => this.onCalibrated(r));
     engine.on('state', (s) => this.onState(s));
+    engine.on('fit', () => this.renderFitNote());
     engine.on('error', (e) => console.error('[eyewear-tryon]', e));
     this.engine = engine;
     return engine;
@@ -489,7 +491,7 @@ export class TryOnModal {
     }
   }
 
-  /** ?ewt-debug=noshadow,nohair,rec — A/B switches for phone tests */
+  /** ?ewt-debug=nohair,rec: A/B switches for phone tests */
   private debugFlags(): Set<string> {
     try {
       const v = new URLSearchParams(location.search).get('ewt-debug') ?? '';
@@ -502,7 +504,6 @@ export class TryOnModal {
   private startHud(): void {
     if (!this.debugEnabled() || !this.engine) return;
     const flags = this.debugFlags();
-    if (flags.has('noshadow')) this.engine.disableShadows();
     if (flags.has('nohair')) this.engine.disableHair();
     const hud = this.q('.hud');
     hud.hidden = false;
@@ -532,7 +533,7 @@ export class TryOnModal {
         `work p50 ${sn.procMsP50} p95 ${sn.procMsP95} ms of ${sn.cameraFrameMs}  detect ${sn.detectMsP50}`,
         `draw ${sn.drawMs} render ${sn.renderMs} ms  dropped ${st.droppedFrames}`,
         `hair ${sn.hairMode} seg ${sn.hairSegMs} main ${sn.hairMainMs} ms`,
-        `${st.delegate} tier ${sn.tier} shadows ${sn.shadows ? 'on' : 'off'} grain ${sn.grain255}`,
+        `${st.delegate} tier ${sn.tier} grain ${sn.grain255}`,
         `canvas ${sn.canvas[0]}x${sn.canvas[1]} dpr ${devicePixelRatio}`,
         yaw ? `yaw ${yaw[0].toFixed(0)}° pitch ${yaw[1].toFixed(0)}°` : 'no face',
       ].join('\n');
@@ -687,6 +688,22 @@ export class TryOnModal {
     return new Set(this.ranked().slice(0, n));
   }
 
+  /** "Shown in your size": the frame is scaled to the face, so name the product's real width. */
+  private renderFitNote(): void {
+    const note = this.q('.fit-note');
+    const fit = this.engine?.sizeFit;
+    const sz = this.product.size;
+    const product = sz?.totalWidth ?? (sz && this.core ? this.core.estimateTotalWidth(sz.lensWidth, sz.bridge) : fit?.modelWidthMm);
+    if (!fit || !product || this.calibration?.usedFallbackScale) {
+      note.hidden = true;
+      return;
+    }
+    const shown = Math.round(fit.shownWidthMm);
+    const real = Math.round(product);
+    note.hidden = Math.abs(real - shown) < 3;
+    note.textContent = note.hidden ? '' : RU.fitNote(shown, real);
+  }
+
   private renderDock(): void {
     const base = this.cfg.assetsBase;
     const fits = this.fitIds();
@@ -710,7 +727,8 @@ export class TryOnModal {
         .join('') + `<span class="variant-name">${esc(this.variant.name)}</span>`;
     const price = formatPrice(this.product.price, this.product.currency);
     this.q('[data-act=cart]').textContent = price ? `${RU.addToCart} · ${price}` : RU.addToCart;
-    this.q('.disclaimer').hidden = !this.product.approximateModel;
+    this.q('.disclaimer:not(.fit-note)').hidden = !this.product.approximateModel;
+    this.renderFitNote();
 
     const chip = this.q('[data-act=sheet]');
     const sizeNote = this.q('.size-note');

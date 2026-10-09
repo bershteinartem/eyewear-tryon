@@ -29,7 +29,7 @@ export function cameraErrorKind(err: unknown): ErrorKind {
 }
 
 /**
- * Starting tier only: transmission, shadows and the hair mask are enabled on capable devices, and
+ * Starting tier only: transmission, camera reflections and the hair mask are enabled on capable devices, and
  * the engine then drops quality step by step if camera frames start being skipped.
  */
 export function guessTier(): 'high' | 'low' {

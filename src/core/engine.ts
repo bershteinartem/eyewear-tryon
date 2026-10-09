@@ -1,7 +1,7 @@
 import { Group, Quaternion, Vector3 } from 'three';
 import { Calibrator, DEFAULT_GATE, type CalibrationResult, type GateFailure } from './calibration/calibrator';
 import { poseFromMatrix } from './calibration/headModel';
-import { fitGlasses, type GlassesFit, type FitConstants, DEFAULT_FIT } from './fitting/fit';
+import { fitGlasses, fitScale, idealFrameWidthMm, scaleMeta, type GlassesFit, type FitConstants, DEFAULT_FIT } from './fitting/fit';
 import { applyFit, loadGlasses, type GlassesModel } from './render/glassesModel';
 import { GRAIN, type FrameLook, type QualityTier } from './render/materials';
 import { buildOccluders } from './render/occluders';
@@ -21,9 +21,18 @@ export interface EngineEvents {
   state: (s: EngineState) => void;
   calibration: (progress: number, hint: GateFailure) => void;
   calibrated: (r: CalibrationResult) => void;
-  fit: (f: GlassesFit) => void;
+  fit: (f: GlassesFit, size: SizeFit) => void;
   frame: (obs: FaceObservation | null, stats: EngineStats) => void;
   error: (e: unknown) => void;
+}
+
+/** How the current frame is shown: scaled to the wearer's ideal width. */
+export interface SizeFit {
+  scale: number;
+  /** front width as shown on this face, mm */
+  shownWidthMm: number;
+  /** front width of the model as built (the product's size), mm */
+  modelWidthMm: number;
 }
 
 export interface EngineStats {
@@ -95,7 +104,6 @@ export class TryOnEngine {
   private model: GlassesModel | null = null;
   private currentFit: GlassesFit | null = null;
   private occluders: Group | null = null;
-  private shadowCatcher: Group | null = null;
   private source: HTMLVideoElement | null = null;
   private running = false;
   private rvfcHandle = 0;
@@ -117,7 +125,7 @@ export class TryOnEngine {
   private hairOpts: EngineOptions['hair'];
   private hairTick = 0;
   /** runtime quality: steps are dropped one by one when frames are being dropped, never restored */
-  private quality = { level: 0, hairEvery: 4, cameraEnv: true, transmission: true, hair: true, shadows: true };
+  private quality = { level: 0, hairEvery: 4, cameraEnv: true, transmission: true, hair: true };
   private perf = { start: 0, proc: [] as number[], intervals: [] as number[], holdUntil: 0, frameMs: 1000 / 30 };
 
   constructor(opts: EngineOptions) {
@@ -276,7 +284,6 @@ export class TryOnEngine {
         q.cameraEnv = false;
         r.useStudioEnvironment();
       },
-      () => this.disableShadows(),
       () => {
         q.transmission = false;
         this.model?.root.traverse((o) => {
@@ -300,13 +307,6 @@ export class TryOnEngine {
     this.stats.tier = `${r.tier}-${q.level}`;
     console.info(`[eyewear-tryon] quality step ${q.level}/${steps.length}`);
     return true;
-  }
-
-  /** Turns the frame's shadow on the face off for good (quality step or debug A/B). */
-  disableShadows(): void {
-    this.quality.shadows = false;
-    this.renderer.disableShadows();
-    if (this.shadowCatcher) this.shadowCatcher.visible = false;
   }
 
   /** Stops hair segmentation; temples are then only hidden by the head and ear occluders. */
@@ -364,47 +364,36 @@ export class TryOnEngine {
     this.refit();
   }
 
+  /** Size adaptation of the current frame (null before calibration). */
+  sizeFit: SizeFit | null = null;
+
   private refit(): void {
     if (!this.model || !this.calibration) return;
-    this.currentFit = fitGlasses(this.calibration.headMm, this.model.meta, this.fitConstants);
-    applyFit(this.model, this.renderer.glassesHolder, this.currentFit);
+    const head = this.calibration.headMm;
+    // every frame is shown in the wearer's size: as wide as the face at the temples
+    const s = fitScale(idealFrameWidthMm(head), this.model.frontWidthMm);
+    this.sizeFit = { scale: s, shownWidthMm: this.model.frontWidthMm * s, modelWidthMm: this.model.frontWidthMm };
+    this.currentFit = fitGlasses(head, scaleMeta(this.model.meta, s), this.fitConstants);
+    applyFit(this.model, this.renderer.glassesHolder, this.currentFit, s);
     // the filtered point moved to the new glasses position: restart instead of sliding across
     this.posFilter.reset();
     this.rotFilter.reset();
     this.rebuildOccluders();
-    this.renderer.renderer.shadowMap.needsUpdate = true;
-    if (!this.quality.shadows && this.shadowCatcher) this.shadowCatcher.visible = false;
     // new materials compile and the frame uploads: one stall that must not count as slowness
     this.perf.holdUntil = performance.now() + 2500;
     this.renderer.glassesHolder.visible = this.visibleGlasses;
-    this.emit('fit', this.currentFit);
+    this.emit('fit', this.currentFit, this.sizeFit);
   }
 
   private rebuildOccluders(): void {
     if (!this.calibration) return;
-    for (const g of [this.occluders, this.shadowCatcher]) {
-      if (g) {
-        this.renderer.head.remove(g);
-        disposeTree(g);
-      }
+    if (this.occluders) {
+      this.renderer.head.remove(this.occluders);
+      disposeTree(this.occluders);
     }
-    const { occluders, shadowCatcher } = buildOccluders(this.calibration.headMm, this.currentFit);
+    const { occluders } = buildOccluders(this.calibration.headMm, this.currentFit);
     this.occluders = occluders;
-    const wrap = new Group();
-    wrap.add(shadowCatcher);
-    this.shadowCatcher = wrap;
-    this.renderer.head.add(occluders, wrap);
-    this.setShadowOpacity(this.shadowOpacity);
-  }
-
-  private shadowOpacity = 0.14;
-
-  private setShadowOpacity(v: number): void {
-    this.shadowOpacity = v;
-    this.shadowCatcher?.traverse((o) => {
-      const m = (o as { material?: { opacity: number } }).material;
-      if (m) m.opacity = v;
-    });
+    this.renderer.head.add(occluders);
   }
 
   /** Debug: show occluders as wireframe instead of depth-only. */
@@ -426,7 +415,6 @@ export class TryOnEngine {
   private lightCurrent: LightingEstimate | null = null;
   private lastEnvAt = -1e9;
   private lastEnvLum = 0;
-  private lastShadowDir = new Vector3();
   private lastLightEase = 0;
   private grainTarget = 0;
   private noiseTick = 0;
@@ -435,8 +423,7 @@ export class TryOnEngine {
     const light = estimateLighting(source, obs, this.calibration!.headMm);
     if (!light) return;
     // The room light is fixed relative to the camera, not to the head: hold it in camera space.
-    // Keep it near the camera and above it. A key from the side or below throws the frame's
-    // shadow across the cheek or up the forehead, which always reads as a rendering error.
+    // Keep it near the camera and above it, where room lights usually are.
     const d = light.direction.applyQuaternion(this.renderer.head.quaternion);
     d.z = Math.max(d.z, 0.8);
     d.y = Math.max(d.y, 0.35);
@@ -473,7 +460,6 @@ export class TryOnEngine {
     cur.keyIntensity += (target.keyIntensity - cur.keyIntensity) * a;
     cur.ambientIntensity += (target.ambientIntensity - cur.ambientIntensity) * a;
     cur.exposure += (target.exposure - cur.exposure) * a;
-    cur.shadowOpacity += (target.shadowOpacity - cur.shadowOpacity) * a;
     const r = this.renderer;
     const dHead = cur.direction.clone().applyQuaternion(r.head.quaternion.clone().invert());
     r.setLightDirection(dHead);
@@ -481,16 +467,9 @@ export class TryOnEngine {
     r.fill.intensity = cur.ambientIntensity;
     r.key.color.copy(cur.color);
     r.renderer.toneMappingExposure = cur.exposure;
-    this.setShadowOpacity(cur.shadowOpacity);
     GRAIN.uGrain.value += (this.grainTarget - GRAIN.uGrain.value) * (forceAlpha ?? a);
     GRAIN.uGrainSeed.value = Math.random() * 100;
     this.stats.grain = GRAIN.uGrain.value;
-    // frame and face are rigid in head space; the shadow map only needs a refresh when the light
-    // has moved relative to the head (light change or a head turn of more than ~2 degrees)
-    if (dHead.angleTo(this.lastShadowDir) > 0.035) {
-      r.renderer.shadowMap.needsUpdate = true;
-      this.lastShadowDir.copy(dHead);
-    }
   }
 
   private updateHair(source: HTMLVideoElement | HTMLCanvasElement, ts: number, obs: FaceObservation | null): void {
@@ -673,7 +652,6 @@ export class TryOnEngine {
       hairSegMs: +st.hairSegMs.toFixed(1),
       quality: { ...this.quality },
       tier: st.tier,
-      shadows: r.renderer.shadowMap.enabled,
       canvas: [r.renderer.domElement.width, r.renderer.domElement.height],
       grain255: +(st.grain * 255).toFixed(2),
     };

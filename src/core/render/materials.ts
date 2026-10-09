@@ -261,7 +261,6 @@ export function applyLook(root: Object3D, look: Partial<FrameLook>, tier: Qualit
         next = finishMaterial(fallback, tier, map);
     }
     mesh.material = next;
-    mesh.castShadow = slot !== 'lens' && slot !== 'pad';
     old.dispose();
   });
 }

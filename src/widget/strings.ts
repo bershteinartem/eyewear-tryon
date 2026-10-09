@@ -35,11 +35,14 @@ export const RU = {
   addToCart: 'В корзину',
   addedToCart: 'Товар в корзине',
   saved: 'Снимок сохранён',
-  approxModel: '3D-модель передаёт форму и размер оправы. Цвет и детали могут отличаться от товара.',
+  approxModel: '3D-модель передаёт форму оправы. Цвет и детали могут отличаться от товара.',
   facePrefix: 'Лицо',
   faceUnknown: 'Форма лица',
   fit: 'вам идёт',
   sizeNote: (w: number, bucket: string) => `Ширина оправы ≈ ${w} мм · ${bucket}`,
+  /** the frame is shown in the wearer's size; say so when the product's own size differs */
+  fitNote: (shown: number, product: number) =>
+    `Показано в вашем размере ≈\u00a0${shown}\u00a0мм. У этой модели ${product}\u00a0мм, ищите размер ${product > shown ? 'поуже' : 'пошире'}.`,
   sheet: {
     faceTitle: 'Форма лица',
     between: (a: string, b: string) => `Между: ${a} и ${b}`,

@@ -1,6 +1,7 @@
 import type { FaceShape, ShapeResult } from './classify';
 import { FACE_SHAPES } from './classify';
 import type { FaceMeasurements } from './measure';
+import { idealFrameWidthFromTemples } from '../fitting/fit';
 
 export type FrameShape = 'rectangle' | 'square' | 'round' | 'oval' | 'cat_eye' | 'aviator' | 'browline' | 'wayfarer';
 export const FRAME_SHAPES: FrameShape[] = ['rectangle', 'square', 'round', 'oval', 'cat_eye', 'aviator', 'browline', 'wayfarer'];
@@ -91,10 +92,9 @@ export interface SizeAdvice {
   pdFar: number;
 }
 
-const FRAME_TO_TEMPLE_WIDTH = 0.9;
-
 export function sizeAdvice(m: FaceMeasurements, cameraDistanceMm: number | null): SizeAdvice {
-  const frameWidth = Math.round(m.templeWidth * FRAME_TO_TEMPLE_WIDTH);
+  // the same rule the try-on uses to show every frame in the wearer's size
+  const frameWidth = Math.round(idealFrameWidthFromTemples(m.templeWidth));
   const bucket: SizeBucket = frameWidth < 132 ? 'S' : frameWidth <= 140 ? 'M' : 'L';
   const bridgeMid = Math.round(m.pdNear * 0.29); // narrower PDs usually go with narrower nose bridges
   const lensMid = Math.round((frameWidth - bridgeMid - 12) / 2);

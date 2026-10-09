@@ -42,7 +42,6 @@ const api = {
     const obs = engine.feed(src, ts ?? (i * 1000) / opts.fps);
     if (opts.hide?.length) {
       engine.renderer.scene.traverse((o) => {
-        if (opts.hide!.includes('shadow') && o.name === 'shadow_catcher') o.visible = false;
         if (opts.hide!.includes('lens') && o.name.startsWith('lens_')) o.visible = false;
       });
       engine.renderer.render();
@@ -78,7 +77,7 @@ const api = {
       for (const i of [468, 473]) dot(i, '#34c759', 4);
       png = c.toDataURL('image/jpeg', 0.88);
     }
-    let info: Record<string, unknown> = { i, face: !!obs, calibrated: !!engine.calibrationResult, grain: engine.stats.grain, hair: engine.stats.hairMode, hairSegMs: +engine.stats.hairSegMs.toFixed(1), hairMs: +engine.stats.hairMs.toFixed(2) };
+    let info: Record<string, unknown> = { i, face: !!obs, calibrated: !!engine.calibrationResult, grain: engine.stats.grain, hair: engine.stats.hairMode, hairSegMs: +engine.stats.hairSegMs.toFixed(1), hairMs: +engine.stats.hairMs.toFixed(2), size: engine.sizeFit };
     if (obs) {
       const pose = poseFromMatrix(obs.matrix);
       // glasses origin projected to the image vs the sellion landmark: drift between them is jitter

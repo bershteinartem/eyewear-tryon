@@ -3,7 +3,6 @@ import {
   Group,
   HemisphereLight,
   NeutralToneMapping,
-  PCFShadowMap,
   PerspectiveCamera,
   PMREMGenerator,
   Quaternion,
@@ -67,13 +66,8 @@ export class TryOnRenderer {
     this.renderer.toneMapping = NeutralToneMapping;
     this.renderer.toneMappingExposure = 1.0;
     this.renderer.autoClear = false;
-    this.renderer.shadowMap.enabled = opts.tier === 'high';
-    // PCF with hardware depth compare: thin metal wires still cast a shadow, and there are no
-    // half-float moments (VSM) that bleed into grey blobs, worst of all on iOS
-    this.renderer.shadowMap.type = PCFShadowMap;
-    // shadows are refreshed on demand by the engine (light, frame and face are rigid in head space)
-    this.renderer.shadowMap.autoUpdate = false;
-    this.renderer.shadowMap.needsUpdate = true;
+    // no shadow pass: the frame's shadow on the skin read as dirt more often than as realism
+    this.renderer.shadowMap.enabled = false;
     // phones: the refraction pass (clear acetate) at half resolution is indistinguishable and ~4x cheaper
     if (isMobile()) this.renderer.transmissionResolutionScale = 0.5;
 
@@ -85,19 +79,6 @@ export class TryOnRenderer {
     this.fill = new HemisphereLight(0xffffff, 0x8a7a6a, 0.35);
     this.scene.add(this.fill);
     this.key = new DirectionalLight(0xffffff, 1.6);
-    this.key.castShadow = opts.tier === 'high';
-    // 220 x 160 mm frustum: 1024 texels is ~0.2 mm, enough for a 1.5 mm wire
-    this.key.shadow.mapSize.set(1024, 1024);
-    this.key.shadow.radius = 4;
-    this.key.shadow.bias = -0.0004;
-    this.key.shadow.normalBias = 0.0006;
-    const sc = this.key.shadow.camera;
-    sc.left = -0.11;
-    sc.right = 0.11;
-    sc.top = 0.08;
-    sc.bottom = -0.08;
-    sc.near = 0.05;
-    sc.far = 0.6;
     this.head.add(this.key);
     this.head.add(this.key.target);
     this.setLightDirection(new Vector3(-0.2, 0.45, 0.87));
@@ -213,16 +194,6 @@ export class TryOnRenderer {
     const r = this.renderer;
     r.clear();
     r.render(this.scene, this.camera);
-  }
-
-  /** Turns shadows off for good (runtime quality drop); materials recompile without shadow code. */
-  disableShadows(): void {
-    this.renderer.shadowMap.enabled = false;
-    this.key.castShadow = false;
-    this.scene.traverse((o) => {
-      const m = (o as { material?: { needsUpdate: boolean } }).material;
-      if (m) m.needsUpdate = true;
-    });
   }
 
   dispose(): void {

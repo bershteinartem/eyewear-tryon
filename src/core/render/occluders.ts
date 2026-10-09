@@ -4,7 +4,6 @@ import {
   Group,
   Mesh,
   MeshBasicMaterial,
-  ShadowMaterial,
   SphereGeometry,
   CircleGeometry,
   Vector3,
@@ -50,9 +49,8 @@ function v(headMm: ArrayLike<number>, i: number): Vector3 {
 /**
  * Occluders for one personal head: face surface, a skull proxy behind the face (hides the far
  * temple when the head turns) and ear discs (hide the earpiece behind the auricle).
- * Also returns a shadow catcher on the face so the frame can cast soft shadows on the skin.
  */
-export function buildOccluders(headMm: ArrayLike<number>, fit: GlassesFit | null): { occluders: Group; shadowCatcher: Mesh } {
+export function buildOccluders(headMm: ArrayLike<number>, fit: GlassesFit | null): { occluders: Group } {
   const group = new Group();
   group.name = 'occluders';
   const mat = occluderMaterial();
@@ -108,13 +106,5 @@ export function buildOccluders(headMm: ArrayLike<number>, fit: GlassesFit | null
     group.add(disc);
   }
 
-  const catcherMat = new ShadowMaterial({ opacity: 0.22, transparent: true, depthWrite: false });
-  catcherMat.polygonOffset = true;
-  catcherMat.polygonOffsetFactor = -1;
-  catcherMat.polygonOffsetUnits = -1;
-  const shadowCatcher = new Mesh(faceGeometry(headMm, 0), catcherMat);
-  shadowCatcher.name = 'shadow_catcher';
-  shadowCatcher.receiveShadow = true;
-  shadowCatcher.renderOrder = -1;
-  return { occluders: group, shadowCatcher };
+  return { occluders: group };
 }

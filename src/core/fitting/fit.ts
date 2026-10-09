@@ -87,6 +87,56 @@ export interface GlassesFit {
 type V3 = [number, number, number];
 const deg = Math.PI / 180;
 
+/**
+ * Frame width that suits a face, as a fraction of the distance between landmarks 127/356. Those
+ * points sit on the face outline near the front of the ears, wider than the temples an optician
+ * looks at: on MediaPipe's average adult head they are ~155 mm apart, while the average adult
+ * frame is ~138-140 mm. 0.9 keeps the frame's edges inside the face outline at eye level.
+ */
+export const FRAME_TO_TEMPLE_RATIO = 0.9;
+/** Limits of the size adaptation: beyond these the frame would look like a different design. */
+export const FIT_SCALE_MIN = 0.82;
+export const FIT_SCALE_MAX = 1.1;
+
+/** Ideal total front width for this head, mm. */
+export function idealFrameWidthMm(headMm: ArrayLike<number>): number {
+  const templeWidth = Math.abs(headMm[LM.leftTemple * 3] - headMm[LM.rightTemple * 3]);
+  return idealFrameWidthFromTemples(templeWidth);
+}
+
+export function idealFrameWidthFromTemples(templeWidthMm: number): number {
+  return templeWidthMm * FRAME_TO_TEMPLE_RATIO;
+}
+
+/** Front scale that shows a frame in the wearer's size (as if the right size were picked). */
+export function fitScale(targetWidthMm: number, frontWidthMm: number): number {
+  if (!(targetWidthMm > 0) || !(frontWidthMm > 0)) return 1;
+  return Math.min(FIT_SCALE_MAX, Math.max(FIT_SCALE_MIN, targetWidthMm / frontWidthMm));
+}
+
+/**
+ * Fit metadata of the same frame in another size: width and height scale by s, depth does not.
+ * Sizes of one model differ in eye size and bridge; front depth and temple length stay the same
+ * (temples follow the head, not the face width), so the earpiece still reaches the ear.
+ * The model is scaled the same way: (s, s, 1).
+ */
+export function scaleMeta(meta: FrameFitMeta, s: number): FrameFitMeta {
+  const v = (a: [number, number, number]): [number, number, number] => [a[0] * s, a[1] * s, a[2]];
+  return {
+    ...meta,
+    lensWidth: meta.lensWidth * s,
+    lensHeight: meta.lensHeight * s,
+    bridge: meta.bridge * s,
+    padSpacing: meta.padSpacing * s,
+    padContactL: v(meta.padContactL),
+    padContactR: v(meta.padContactR),
+    hingeL: v(meta.hingeL),
+    hingeR: v(meta.hingeR),
+    lensCenterL: v(meta.lensCenterL),
+    lensCenterR: v(meta.lensCenterR),
+  };
+}
+
 function p(points: ArrayLike<number>, i: number): V3 {
   return [points[i * 3], points[i * 3 + 1], points[i * 3 + 2]];
 }

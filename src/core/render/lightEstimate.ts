@@ -7,8 +7,6 @@ export interface LightingEstimate {
   /** towards the key light: head-local from estimateLighting, camera space once the engine holds it */
   direction: Vector3;
   keyIntensity: number;
-  /** soft light (overcast, studio) gives faint shadows */
-  shadowOpacity: number;
   ambientIntensity: number;
   color: Color;
   exposure: number;
@@ -158,7 +156,6 @@ export function estimateLighting(
   return {
     direction: dir,
     keyIntensity: 0.6 + 2.2 * directional,
-    shadowOpacity: Math.min(0.12, 0.04 + 0.08 * directional),
     ambientIntensity: 0.25 + 0.35 * (1 - directional),
     color,
     exposure,

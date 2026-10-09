@@ -19,3 +19,4 @@ assets-src/products
 __pycache__/
 *.pyc
 .vercel
+.env*

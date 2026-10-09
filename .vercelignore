@@ -1,0 +1,10 @@
+# never upload: biometric test media, catalogue photo cache, local tooling
+исходники лица
+public/dev
+assets-src/products
+generator/.venv
+tests/fixtures-local
+node_modules
+dist
+*.MOV
+*.mov

@@ -976,6 +976,9 @@ def main():
     os.makedirs(args.out, exist_ok=True)
     reports = {}
     for shape in shapes:
+        # which product is in work: if Blender itself crashes, the caller skips this one and resumes
+        with open(os.path.join(args.out, "current.txt"), "w") as f:
+            f.write(shape)
         try:
             specs[shape] = apply_reference(specs[shape])
             reset_scene()
@@ -996,6 +999,8 @@ def main():
         print(f"[generator] {shape}: ok={report['ok']} tris={report['triangles']} "
               f"lens={report['lens_width_mm']}x{report['lens_height_mm']} gap={report['lens_gap_mm']} "
               f"total={report['front_total_width_mm']}mm -> {path}")
+        with open(os.path.join(args.out, "generator-report.json"), "w") as f:  # survive a later crash
+            json.dump(reports, f, indent=2, ensure_ascii=False)
         if args.photo:
             os.makedirs(args.photo, exist_ok=True)
             render_thumb(root, os.path.join(args.photo, f"{shape}.png"), size=(1400, 545))

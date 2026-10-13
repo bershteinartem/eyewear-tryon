@@ -120,6 +120,23 @@ def select(cur, state, limit, ids, seed, single=False):
     return sorted(out, key=lambda k: len(cur[k]["images"]) < 2)
 
 
+def thinnest_rim(res):
+    """5th percentile of the rim width (mm) around the lens, from the measured outer and lens contours."""
+    lens = np.asarray(res.get("lens_contour") or [], float)
+    outer = np.asarray(res.get("outer_contour") or [], float)
+    if len(lens) < 8 or len(outer) < 8:
+        return None
+    def polar(q):
+        ang = np.arctan2(q[:, 1], q[:, 0])
+        o = np.argsort(ang)
+        return ang[o], np.hypot(q[:, 0], q[:, 1])[o]
+    a = np.linspace(-np.pi, np.pi, 180, endpoint=False)
+    al, rl = polar(lens)
+    ao, ro = polar(outer)
+    rim = np.interp(a, ao, ro, period=2 * np.pi) - np.interp(a, al, rl, period=2 * np.pi)
+    return float(np.percentile(rim, 5))
+
+
 def spec_for(ref_path, res, specs):
     a = res["auto"]
     cons = a["construction"]
@@ -136,6 +153,11 @@ def spec_for(ref_path, res, specs):
         "temple": size.get("templeLength") or spec["temple"],
     })
     spec.pop("B", None)  # the photo gives the lens height
+    # the edge rounding eats `bevel` from both sides of the rim; on a thin rim (kids' frames, 1.5 mm at
+    # the bottom) the base shape's bevel would leave nothing and the front breaks into islands
+    thin = thinnest_rim(res)
+    if thin is not None:
+        spec["bevel"] = round(float(min(spec.get("bevel", 1.0), max(0.2, 0.3 * thin))), 2)
     spec["material"] = {k2: v for k2, v in a["finish"].items() if k2 != "color"}
     if cons == "metal":
         spec["material"]["tips"] = "acetate_black"
@@ -314,28 +336,49 @@ def build(batch, state, workers=4):
     keys = list(batch)
     n = max(1, min(workers, len(keys)))
     parts = [keys[i::n] for i in range(n)]
-    procs = []
     log(f"blender: {len(batch)} frame(s) in {n} process(es)")
-    for i, part in enumerate(parts):
+    def launch(i, part):
         out_dir = os.path.join(RAW_MODELS, f"part{i}")
         os.makedirs(out_dir, exist_ok=True)
+        for f in ("current.txt", "generator-report.json"):
+            if os.path.exists(os.path.join(out_dir, f)):
+                os.remove(os.path.join(out_dir, f))
         spec_file = os.path.join(out_dir, "specs.json")
         dump(spec_file, {k: batch[k] for k in part})
         cmd = [BLENDER, "-b", "--factory-startup", "--python-exit-code", "1", "-P", os.path.join(GEN, "build.py"), "--",
                "--spec", spec_file, "--shape", ",".join(part), "--out", out_dir, "--thumbs", thumbs]
-        logf = open(os.path.join(out_dir, "blender.log"), "w")
-        procs.append((subprocess.Popen(cmd, stdout=logf, stderr=subprocess.STDOUT), logf, out_dir))
+        logf = open(os.path.join(out_dir, "blender.log"), "a")
+        return subprocess.Popen(cmd, stdout=logf, stderr=subprocess.STDOUT), logf, out_dir
+
     report = {}
-    for proc, logf, out_dir in procs:
-        code = proc.wait()
-        logf.close()
-        if code != 0:
-            log(open(os.path.join(out_dir, "blender.log")).read()[-3000:])
-            raise SystemExit("blender failed")
-        report.update(load(os.path.join(out_dir, "generator-report.json"), {}))
-        for f in os.listdir(out_dir):
-            if f.endswith(".glb"):
-                os.replace(os.path.join(out_dir, f), os.path.join(RAW_MODELS, f))
+    pending = {i: part for i, part in enumerate(parts)}
+    running = {i: launch(i, part) for i, part in pending.items()}
+    while running:
+        for i, (proc, logf, out_dir) in list(running.items()):
+            if proc.poll() is None:
+                continue
+            logf.close()
+            del running[i]
+            done = load(os.path.join(out_dir, "generator-report.json"), {})
+            report.update(done)
+            for f in os.listdir(out_dir):
+                if f.endswith(".glb"):
+                    os.replace(os.path.join(out_dir, f), os.path.join(RAW_MODELS, f))
+            if proc.returncode == 0:
+                continue
+            # Blender itself crashed: the product in work goes without a model, the rest of the part resumes
+            cur = open(os.path.join(out_dir, "current.txt")).read().strip() if os.path.exists(os.path.join(out_dir, "current.txt")) else None
+            if cur:
+                report[cur] = {"ok": False, "error": "Blender crashed on this frame", "checks": {}}
+                log(f"blender crashed on {cur}, resuming the rest of part {i}")
+            rest = [k for k in pending[i] if k not in report]
+            if rest and cur:
+                pending[i] = rest
+                running[i] = launch(i, rest)
+            elif rest:
+                log(open(os.path.join(out_dir, "blender.log")).read()[-3000:])
+                raise SystemExit("blender failed")
+        time.sleep(1)
     made = [k for k in batch if report.get(k, {}).get("ok") is not None and os.path.exists(os.path.join(RAW_MODELS, f"{k}.glb"))
             and "error" not in report.get(k, {})]
     if made:
@@ -349,6 +392,195 @@ def build(batch, state, workers=4):
                         bytes=os.path.getsize(os.path.join(PUBLIC, f"{k}.glb")) if ok else None)
         if not ok:
             state[k].setdefault("warnings", []).append(rep.get("error") or "generator self-check failed")
+
+
+def accept(ids, state):
+    """Publish models a person checked although the generator's self-check flagged them (e.g. a few
+    thousand triangles over the budget): compress the existing raw GLB, no rebuild."""
+    ids = [k for k in ids if state.get(k, {}).get("status") == "review" and os.path.exists(os.path.join(RAW_MODELS, f"{k}.glb"))]
+    if not ids:
+        return
+    subprocess.run(["node", os.path.join(ROOT, "scripts", "optimize-models.mjs"), RAW_MODELS, PUBLIC, *[f"{k}.glb" for k in ids]],
+                   check=True, cwd=ROOT, capture_output=True)
+    for k in ids:
+        st = state[k]
+        st.update(status="built", accepted=time.strftime("%Y-%m-%d %H:%M"), bytes=os.path.getsize(os.path.join(PUBLIC, f"{k}.glb")))
+        st.setdefault("notes", []).append(f"accepted by a person despite: {'; '.join(st.get('warnings') or [])}")
+        st["warnings"] = []
+        log(f"{k} accepted")
+
+
+def review_page(state, ids=None):
+    """Local HTML page for the review queue (or the given ids): product photo, generated model, reason, choice."""
+    rows = []
+    for k, st in state.items():
+        if (ids and k not in ids) or (not ids and st.get("status") != "review"):
+            continue
+        d = os.path.join(catalog.CACHE, k)
+        try:
+            prod = json.load(open(os.path.join(d, "product.json")))
+        except FileNotFoundError:
+            continue
+        photos = [os.path.join(d, f"photo_{i}.jpg") for i in range(len(prod.get("images", [])))]
+        reason = "; ".join(st.get("warnings") or []) or st.get("reason", "")
+        checks = st.get("checks") or {}
+        if reason == "generator self-check failed" and checks:
+            failed = [c for c, ok in checks.items() if ok is False]
+            reason = "не прошла самопроверку: " + ", ".join(failed)
+            if failed == ["triangles"]:
+                reason = ("в модели больше 40 000 треугольников. Обычно это значит рваный контур (шипы, лишние куски): "
+                          "сравните форму модели с фото")
+        if st.get("status") == "built" and not st.get("warnings"):
+            reason = "пересобрана после исправлений, самопроверку прошла: сравните форму с фото"
+        rows.append({
+            "id": k, "name": html.unescape(st.get("name", "")), "url": prod.get("url"), "size": prod.get("size_raw"),
+            "tier": {"exact": "по фронту", "reconstructed": "по фото 3/4"}.get(st.get("tier"), st.get("tier") or ""),
+            "reason": reason, "photos": ["file://" + p for p in photos if os.path.exists(p)],
+            "model": "file://" + os.path.join(PUBLIC, "thumbs", f"{k}.png"),
+        })
+    # a new set of models = a new round of choices (the page keeps them in the browser per round)
+    page = REVIEW_HTML.replace("__ROWS__", json.dumps(rows, ensure_ascii=False)).replace("__ROUND__", json.dumps(time.strftime("%Y%m%d-%H%M%S")))
+    path = os.path.join(SYNC, "review.html")
+    with open(path, "w") as f:
+        f.write(page)
+    return path
+
+
+REVIEW_HTML = """<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Проверка оправ</title>
+<style>
+  :root { --ink: #1d1f24; --muted: #6b6f78; --line: #e4e6ea; --bg: #ffffff; --panel: #f5f6f8; --ok: #1f7a4d; --no: #b3261e; color-scheme: light;
+          font: 15px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--ink); background: var(--bg); }
+  body { margin: 0; padding-bottom: 120px; }
+  header { padding: 20px 24px 8px; }
+  h1 { font-size: 22px; margin: 0 0 4px; letter-spacing: -0.01em; }
+  header p { margin: 0; color: var(--muted); max-width: 70ch; }
+  .tools { display: flex; gap: 8px; padding: 12px 24px; flex-wrap: wrap; }
+  button { min-height: 40px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); font: inherit; cursor: pointer; }
+  button:active { transform: scale(0.97); }
+  main { display: grid; gap: 12px; padding: 0 24px; }
+  .card { border: 1px solid var(--line); border-radius: 14px; padding: 14px; display: grid; gap: 10px; }
+  .card[data-choice="accept"] { border-color: var(--ok); box-shadow: inset 4px 0 0 var(--ok); }
+  .card[data-choice="reject"] { border-color: var(--no); box-shadow: inset 4px 0 0 var(--no); }
+  .head { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; flex-wrap: wrap; }
+  .head b { font-size: 16px; }
+  .head a { color: var(--muted); font-size: 13px; }
+  .meta { color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
+  .reason { font-size: 14px; }
+  .imgs { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px; }
+  figure { margin: 0; background: var(--panel); border-radius: 10px; padding: 6px; }
+  figure img { width: 100%; height: 150px; object-fit: contain; display: block; }
+  figcaption { font-size: 12px; color: var(--muted); padding: 4px 2px 0; }
+  .act { display: flex; gap: 8px; }
+  .act button[aria-pressed="true"].a { background: var(--ok); color: #fff; border-color: var(--ok); }
+  .act button[aria-pressed="true"].r { background: var(--no); color: #fff; border-color: var(--no); }
+  .act button[aria-pressed="true"].b { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .card[data-choice="base"] { border-color: var(--ink); box-shadow: inset 4px 0 0 var(--ink); }
+  .act { flex-wrap: wrap; }
+  footer { position: fixed; left: 0; right: 0; bottom: 0; background: var(--bg); border-top: 1px solid var(--line); padding: 12px 24px; display: grid; gap: 8px; }
+  footer .count { font-size: 14px; }
+  code { display: block; background: var(--panel); border-radius: 8px; padding: 8px 10px; font: 13px/1.4 ui-monospace, Menlo, monospace; overflow-wrap: anywhere; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Проверка оправ</h1>
+  <p>Оправы, которые конвейер не выпустил в примерку сам. Сравните форму модели справа с фото товара. Если модель похожа, примите её; если сломана, замените примерной (базовая форма по размеру, в примерке с оговоркой) или уберите оправу из примерки. Внизу появится команда для терминала.</p>
+</header>
+<div class="tools"><button type="button" id="all-base">Все неотмеченные: примерная</button><button type="button" id="clear">Сбросить отметки</button></div>
+<main id="list"></main>
+<footer><div class="count" id="count"></div><code id="cmd"></code><div><button type="button" id="copy">Скопировать команду</button></div></footer>
+<script>
+const rows = __ROWS__;
+const KEY = 'ewt-review-' + __ROUND__;
+let choice = {};
+try { choice = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(choice)); } catch (e) {} };
+const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+const list = document.getElementById('list');
+list.innerHTML = rows.map((r) => `<article class="card" data-id="${r.id}">
+  <div class="head"><b>${esc(r.name)}</b><span class="meta">id ${r.id} · ${esc(r.size)} · модель ${esc(r.tier)} · <a href="${esc(r.url)}" target="_blank" rel="noopener">на сайте</a></span></div>
+  <div class="reason">${esc(r.reason)}</div>
+  <div class="imgs">${r.photos.map((p, i) => `<figure><img src="${p}" alt="" loading="lazy"><figcaption>фото товара ${i + 1}</figcaption></figure>`).join('')}
+    <figure><img src="${r.model}" alt="" loading="lazy"><figcaption>наша модель спереди (цвет на миниатюре условный)</figcaption></figure></div>
+  <div class="act"><button type="button" class="a" data-v="accept">Принять модель</button><button type="button" class="b" data-v="base">Заменить примерной</button><button type="button" class="r" data-v="reject">Убрать из примерки</button></div>
+</article>`).join('');
+function render() {
+  document.querySelectorAll('.card').forEach((c) => {
+    const v = choice[c.dataset.id] || '';
+    c.dataset.choice = v;
+    c.querySelectorAll('.act button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v === v)));
+  });
+  const acc = rows.filter((r) => choice[r.id] === 'accept').map((r) => r.id);
+  const rej = rows.filter((r) => choice[r.id] === 'reject').map((r) => r.id);
+  const base = rows.filter((r) => choice[r.id] === 'base').map((r) => r.id);
+  document.getElementById('count').textContent = `Модель принята ${acc.length}, примерная ${base.length}, убрано ${rej.length}, не отмечено ${rows.length - acc.length - rej.length - base.length} из ${rows.length}`;
+  const parts = ['npm run sync -- --publish-only'];
+  if (acc.length) parts.push('--accept ' + acc.join(','));
+  if (base.length) parts.push('--use-base ' + base.join(','));
+  if (rej.length) parts.push('--reject ' + rej.join(','));
+  document.getElementById('cmd').textContent = acc.length || rej.length || base.length ? parts.join(' ') : 'Отметьте оправы, здесь появится команда';
+}
+list.addEventListener('click', (e) => {
+  const b = e.target.closest('.act button');
+  if (!b) return;
+  const id = b.closest('.card').dataset.id;
+  choice[id] = choice[id] === b.dataset.v ? '' : b.dataset.v;
+  save(); render();
+});
+document.getElementById('all-base').onclick = () => { rows.forEach((r) => { if (!choice[r.id]) choice[r.id] = 'base'; }); save(); render(); };
+document.getElementById('clear').onclick = () => { choice = {}; save(); render(); };
+document.getElementById('copy').onclick = async () => {
+  const t = document.getElementById('cmd').textContent;
+  try { await navigator.clipboard.writeText(t); document.getElementById('copy').textContent = 'Скопировано'; setTimeout(() => (document.getElementById('copy').textContent = 'Скопировать команду'), 1500); } catch (e) {}
+};
+render();
+</script>
+</body>
+</html>
+"""
+
+
+EXACT_FLAG = 2.0  # silhouette penalty above which an exact model is listed for a person to look at
+
+
+def silhouette_qa(keys, state, cur):
+    """Render each new model from its product's 3/4 photo angle and compare (silhouette.py). A reconstructed
+    model that doesn't match goes to the base model; an exact one is only listed for review."""
+    import silhouette
+    items = []
+    for k in keys:
+        st = state.get(k, {})
+        if st.get("status") != "built" or k not in cur:
+            continue
+        d = os.path.join(catalog.CACHE, k)
+        if st.get("tier") == "reconstructed":
+            photo = st.get("photo_path")
+        else:  # exact: check against the other photo (the 3/4 one), if the product has one
+            others = [i for i in range(len(cur[k]["images"])) if i != st.get("photo")]
+            photo = os.path.join(d, f"photo_{others[0]}.jpg") if others and (st.get("photo_source") or {}).get("kind", "own") == "own" else None
+        if photo and os.path.exists(photo):
+            items.append((k, photo, cur[k]["size"]))
+    if not items:
+        return
+    res = silhouette.check(items, RAW_MODELS)
+    down = flagged = 0
+    for k, r in res.items():
+        st = state[k]
+        st["silhouette"] = r
+        pen = r.get("penalty")
+        if st.get("tier") == "reconstructed" and (pen is None or pen > silhouette.PENALTY_MAX):
+            why = f"silhouette check failed (penalty {pen})" if pen is not None else "silhouette check: not measurable"
+            st.update(base_model(cur[k], os.path.join(catalog.CACHE, k)), review_reason=why)
+            down += 1
+        elif st.get("tier") == "exact" and pen is not None and pen > EXACT_FLAG:
+            st["review_reason"] = f"silhouette differs from the 3/4 photo (penalty {pen})"
+            flagged += 1
+    log(f"silhouette check: {len(res)} model(s), {down} reconstructed -> base model, {flagged} exact flagged for review")
 
 
 def qa_sheet(keys, state, path):
@@ -438,11 +670,20 @@ def main():
     ap.add_argument("--publish-only", action="store_true")
     ap.add_argument("--reject", help="comma-separated ids to take off the try-on catalogue (until the product changes)")
     ap.add_argument("--approve", help="comma-separated ids to build despite markup warnings")
+    ap.add_argument("--accept", help="comma-separated ids in review whose built model a person checked: publish it as is")
+    ap.add_argument("--use-base", help="comma-separated ids to publish with the base model of their shape (a broken model)")
+    ap.add_argument("--review-page", action="store_true", help="write assets-src/sync/review.html for the review queue")
     ap.add_argument("--no-web", action="store_true", help="don't look for front views on retailer sites")
     ap.add_argument("--web-all", action="store_true", help="search retailers for every brand, not only sources.WEB_BRANDS")
     ap.add_argument("--single", action="store_true", help="also try products with one (3/4) photo: front from siblings / retailers")
     ap.add_argument("--models-url", default="/sku/", help="URL prefix of the GLBs in the published catalogue")
     a = ap.parse_args()
+
+    # one sync at a time (a rebuild, the change trigger, a manual run): the others wait for the lock
+    import fcntl
+    os.makedirs(SYNC, exist_ok=True)
+    lock = open(os.path.join(SYNC, ".sync.lock"), "w")
+    fcntl.flock(lock, fcntl.LOCK_EX)
 
     prev = load(CATALOG_RAW, {})
     state = load(STATE, {})
@@ -457,6 +698,14 @@ def main():
         if k in state:
             state[k].update(status="rejected", rejected=time.strftime("%Y-%m-%d %H:%M"))
             log(f"{k} rejected")
+    accept(set((a.accept or "").split(",")) - {""}, state)
+    for k in set((a.use_base or "").split(",")) - {""}:
+        if k in state and k in cur:
+            reason = "; ".join(state[k].get("warnings") or []) or state[k].get("reason", "")
+            state[k].update(base_model(cur[k], os.path.join(catalog.CACHE, k)), reason=f"model replaced by a person: {reason}"[:200])
+            log(f"{k} -> base model")
+    if a.review_page:
+        log(f"review page: {os.path.relpath(review_page(state, set(a.ids.split(',')) if a.ids else None), ROOT)}")
     if not a.publish_only:
         ids = a.ids.split(",") if a.ids else None
         keys = select(cur, state, a.limit, ids, a.seed, single=a.single)
@@ -464,6 +713,7 @@ def main():
         batch = do_markup(keys, cur, state, approve=set((a.approve or "").split(",")) - {""}, web=not a.no_web, web_all=a.web_all)
         dump(STATE, state)
         build(batch, state)
+        silhouette_qa(list(batch), state, cur)
         log(f"lens library: {update_library(state)} real front contour(s)")
         qa_sheet(list(batch), state, os.path.join(SYNC, f"qa-{time.strftime('%Y%m%d-%H%M')}.jpg"))
     dump(STATE, state)

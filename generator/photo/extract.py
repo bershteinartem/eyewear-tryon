@@ -151,6 +151,13 @@ def lens_polar(fg, bg, cx, cy, mid_x):
     r_in_fit = robust_fourier(theta, r_in, envelope=True)
     # the outer silhouette has sharp features (bridge, end pieces): light circular median only
     ro = remove_temple_horns(theta, fill(r_out), r_in_fit, side, at_mid)
+    # below the lens centre a ray that reaches the midline without meeting background ran through the
+    # nose pads and their arms (clear silicone, thin metal), not the bridge, which sits higher: give
+    # those rays the rim's ordinary width instead of filling the whole nose triangle
+    rim_med = float(np.median((ro - r_in_fit)[~at_mid])) if (~at_mid).any() else 0.0
+    lower_nasal = (np.sin(theta) < -0.1) & (side * np.cos(theta) < -0.3)
+    nose = lower_nasal & (at_mid | (ro - r_in_fit > 2.5 * rim_med))
+    ro = np.where(nose, r_in_fit + rim_med, ro)
     k = 5
     padded = np.concatenate([ro[-k:], ro, ro[:k]])
     r_out_fit = np.array([np.median(padded[i:i + 2 * k + 1]) for i in range(len(ro))])

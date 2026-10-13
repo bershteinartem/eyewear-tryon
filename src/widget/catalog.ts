@@ -47,6 +47,8 @@ export interface Product {
   model?: string;
   /** true when the 3D model is the generic shape model, not a scan of this exact product */
   approximateModel: boolean;
+  /** how the model was made: from a front photo, rebuilt from a 3/4 photo, or the base shape */
+  modelSource?: 'exact' | 'reconstructed' | 'base';
   variants: Variant[];
 }
 
@@ -115,6 +117,7 @@ export function parseProduct(raw: unknown): { product: Product | null; errors: s
       size,
       model: str(p.model) ? p.model : undefined,
       approximateModel: p.approximateModel === false ? false : true,
+      modelSource: p.modelSource === 'exact' || p.modelSource === 'reconstructed' || p.modelSource === 'base' ? p.modelSource : undefined,
       variants,
     },
     errors,

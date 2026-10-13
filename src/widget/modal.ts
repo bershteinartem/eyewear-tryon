@@ -92,6 +92,7 @@ const TEMPLATE = /* html */ `
         <button class="face-chip" data-act="sheet" hidden><span class="dot"></span><span class="face-label"></span></button>
         <span class="size-note"></span>
       </div>
+      <input class="strip-search" type="search" placeholder="${RU.searchFrames}" aria-label="${RU.searchFrames}" hidden />
       <div class="strip" role="toolbar" aria-label="Оправы"></div>
       <div class="variants"></div>
       <div class="actions">
@@ -282,6 +283,10 @@ export class TryOnModal {
           this.q('.sheet-wrap').hidden = true;
           return void this.selectProduct(btn.dataset.id!);
       }
+    });
+    this.q<HTMLInputElement>('.strip-search').addEventListener('input', (e) => {
+      this.dockQuery = (e.target as HTMLInputElement).value;
+      this.renderStrip(true);
     });
     const hold = this.q<HTMLButtonElement>('[data-act=hold]');
     const setHidden = (h: boolean) => {
@@ -704,19 +709,61 @@ export class TryOnModal {
     note.textContent = note.hidden ? '' : RU.fitNote(shown, real);
   }
 
-  private renderDock(): void {
-    const base = this.cfg.assetsBase;
+  /** frames rendered in the strip so far; the rest are appended as the strip scrolls (big catalogues) */
+  private dockShown = 0;
+  private dockQuery = '';
+  private dockObserver: IntersectionObserver | null = null;
+
+  /** frames that suit the face first, then the catalogue order (stable: tapping a frame doesn't reorder); filtered by the search */
+  private dockOrder(): Product[] {
     const fits = this.fitIds();
-    const strip = this.q('.strip');
-    strip.innerHTML = this.cfg.catalog
-      .map(
-        (p) => `<button class="frame" data-act="frame" data-id="${esc(p.id)}" aria-pressed="${p.id === this.product.id}">
+    const q = this.dockQuery.trim().toLowerCase();
+    const all = q ? this.cfg.catalog.filter((p) => p.name.toLowerCase().includes(q)) : this.cfg.catalog;
+    const rank = (p: Product) => (fits.has(p.id) ? 0 : 1);
+    return all.map((p, i) => [p, i] as const).sort((a, b) => rank(a[0]) - rank(b[0]) || a[1] - b[1]).map(([p]) => p);
+  }
+
+  private frameButton(p: Product, fits: Set<string>): string {
+    return `<button class="frame" data-act="frame" data-id="${esc(p.id)}" aria-pressed="${p.id === this.product.id}">
           ${fits.has(p.id) ? `<span class="fit">${RU.fit}</span>` : ''}
-          <img src="${esc(thumbUrl(p, base))}" alt="" loading="lazy" decoding="async" />
+          <img src="${esc(thumbUrl(p, this.cfg.assetsBase))}" alt="" loading="lazy" decoding="async" />
           <span class="name">${esc(p.name)}</span>
-        </button>`,
-      )
-      .join('');
+        </button>`;
+  }
+
+  /** Strip of frames, rendered in chunks: thousands of buttons with images at once are too heavy for a phone. */
+  private renderStrip(reset = false): void {
+    const CHUNK = 40;
+    const strip = this.q('.strip');
+    const search = this.q<HTMLInputElement>('.strip-search');
+    search.hidden = this.cfg.catalog.length <= 24;
+    const order = this.dockOrder();
+    const fits = this.fitIds();
+    // the selected frame must be in the rendered part, even when it sits deep in the catalogue
+    const selected = order.findIndex((p) => p.id === this.product.id) + 1;
+    this.dockShown = Math.min(order.length, Math.max(reset ? CHUNK : Math.max(CHUNK, this.dockShown), selected));
+    strip.innerHTML =
+      order.slice(0, this.dockShown).map((p) => this.frameButton(p, fits)).join('') +
+      (this.dockShown < order.length ? '<span class="strip-more" aria-hidden="true"></span>' : '') +
+      (order.length ? '' : `<span class="strip-empty">${RU.searchEmpty}</span>`);
+    const more = strip.querySelector('.strip-more');
+    this.dockObserver?.disconnect();
+    if (more && 'IntersectionObserver' in window) {
+      this.dockObserver = new IntersectionObserver((entries) => {
+        if (!entries.some((e) => e.isIntersecting)) return;
+        this.dockObserver?.disconnect();
+        const next = order.slice(this.dockShown, this.dockShown + CHUNK);
+        this.dockShown += next.length;
+        more.insertAdjacentHTML('beforebegin', next.map((p) => this.frameButton(p, fits)).join(''));
+        if (this.dockShown >= order.length) more.remove();
+        else this.dockObserver?.observe(more);
+      }, { rootMargin: '0px 400px 400px 0px' });
+      this.dockObserver.observe(more);
+    }
+  }
+
+  private renderDock(): void {
+    this.renderStrip();
     const v = this.q('.variants');
     v.innerHTML =
       this.product.variants
@@ -727,7 +774,11 @@ export class TryOnModal {
         .join('') + `<span class="variant-name">${esc(this.variant.name)}</span>`;
     const price = formatPrice(this.product.price, this.product.currency);
     this.q('[data-act=cart]').textContent = price ? `${RU.addToCart} · ${price}` : RU.addToCart;
-    this.q('.disclaimer:not(.fit-note)').hidden = !this.product.approximateModel;
+    // base shape: the shape is approximate; rebuilt from a 3/4 photo: close, said softly; exact: no note
+    const note = this.q('.disclaimer:not(.fit-note)');
+    const text = this.product.approximateModel ? RU.approxModel : this.product.modelSource === 'reconstructed' ? RU.approxPhoto : '';
+    note.textContent = text;
+    note.hidden = !text;
     this.renderFitNote();
 
     const chip = this.q('[data-act=sheet]');
@@ -743,7 +794,7 @@ export class TryOnModal {
       sizeNote.textContent = '';
     }
     // keep the selected frame visible in the strip
-    strip.querySelector<HTMLElement>('[aria-pressed=true]')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    this.q('.strip').querySelector<HTMLElement>('[aria-pressed=true]')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   }
 
   private showSheet(): void {

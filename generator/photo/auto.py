@@ -189,9 +189,12 @@ def pick_front(paths):
     return i, views[i][0], [v[0] for v in views], views[i][1:]
 
 
-def construction_of(material, rim_mm):
-    """Shop material + rim measured on the photo -> generator construction."""
+def construction_of(material, rim_mm, from_34=False):
+    """Shop material + rim measured on the photo -> generator construction. On a 3/4 view rim widths are
+    too rough to call a browline or to overrule the shop's material, so the material decides."""
     m = (material or "").lower()
+    if from_34:
+        return "metal" if ("металл" in m or "титан" in m) else "acetate"
     top, bottom, med = rim_mm["top"], rim_mm["bottom"], rim_mm["median"]
     if top > 2.6 and top > 2.2 * max(bottom, 0.5):
         return "browline"  # thick upper rim, thin lower wire
@@ -391,7 +394,7 @@ def markup(prod, photo_dir, front=None, colour_hex=None):
 
 def _classify(res, prod, colour_hex, auto_info):
     """Construction, shape class, finish and sanity warnings on top of a geometry measurement."""
-    cons = construction_of(prod.get("material"), res["rim_mm"])
+    cons = construction_of(prod.get("material"), res["rim_mm"], from_34=auto_info.get("source") == "3/4")
     shape, conf, feats = classify_shape(res["lens_contour"], cons)
     finish = finishes_of(cons, (prod.get("colors") or []) + (prod.get("main_colors") or []), colour_hex or res["rim_colour"])
     warnings = []

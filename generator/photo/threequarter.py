@@ -31,6 +31,7 @@ TEMPLE_BEND_MM = 35  # part of the printed temple length that bends down behind 
 # catalogue 3/4 shots are taken slightly from above: the lens comes out sheared, x += SHEAR_C * tan(yaw) * y
 SHEAR_C = 0.4
 SNAP_K = 3  # nearest real front contours averaged into the result
+RIM_MIN, RIM_MAX = 0.8, 7.0  # mm: plausible rim widths for a 3/4 measurement
 LIBRARY = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))),
                        "assets-src", "sync", "lens-library.json")
 
@@ -190,13 +191,23 @@ def reconstruct(img, size, library=None):
     outer = np.asarray(res["outer_contour"])  # same centring as raw (measure() centres both on the opening)
     lib = load_library() if library is None else library
     lens, dist = snap(lens, lib)
-    # outer edge: the measured rim around the snapped lens (rim widths are what the 3/4 view gives)
+    # outer edge: rim widths measured on a 3/4 view are only reliable where the near rim is seen clear of
+    # the temple and the far half: the top and bottom medians, clamped to real rim widths and blended
+    # smoothly around the lens
     ang = np.arctan2(lens[:, 1], lens[:, 0])
     a_o, r_o = _polar(outer)
     _, r_raw = _polar(raw)
-    rim = np.interp(ang, a_o, r_o, period=2 * math.pi) - np.interp(ang, a_o, r_raw, period=2 * math.pi)
-    rim = np.clip(rim, 0.3, None)
+    rim_raw = np.interp(ang, a_o, r_o, period=2 * math.pi) - np.interp(ang, a_o, r_raw, period=2 * math.pi)
+    deg = np.degrees(ang)
+    sector = lambda m: float(np.median(rim_raw[m])) if m.any() else float(np.median(rim_raw))  # noqa: E731
+    top = float(np.clip(sector((deg > 45) & (deg < 135)), RIM_MIN, RIM_MAX))
+    bottom = float(np.clip(sector((deg < -45) & (deg > -135)), RIM_MIN, RIM_MAX))
+    if bottom > 1.6 * top:  # the lower band is where reflections and the far temple land
+        bottom = top
+    rim = bottom + (top - bottom) * (np.sin(ang) + 1) / 2
     outer_new = lens + np.stack([np.cos(ang), np.sin(ang)], 1) * rim[:, None]
+    side_rim = round((top + bottom) / 2, 2)
+    res["rim_mm"] = {"top": round(top, 2), "bottom": round(bottom, 2), "temporal": side_rim, "nasal": side_rim, "median": side_rim}
     res.update({"lens_contour": np.round(lens, 3).tolist(), "outer_contour": np.round(resample_closed(outer_new, 192), 3).tolist(),
                 "B": round(float(np.ptp(lens[:, 1])), 1), "snap_distance": dist, "library_size": len(lib)})
     return res

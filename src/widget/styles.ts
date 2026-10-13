@@ -133,6 +133,14 @@ button { font: inherit; color: inherit; }
   scrollbar-width: none; overscroll-behavior-x: contain;
 }
 .strip::-webkit-scrollbar { display: none; }
+.strip-search {
+  margin: 0 1rem; min-height: 40px; padding: 0 0.875rem; border-radius: 10px; border: 1px solid var(--ewt-line);
+  background: var(--ewt-surface); color: var(--ewt-ink); font: inherit; font-size: 0.875rem;
+}
+.strip-search[hidden] { display: none; }
+.strip-search:focus-visible { outline: 2px solid var(--ewt-accent); outline-offset: 1px; }
+.strip-more { flex: 0 0 1px; width: 1px; min-height: 1px; }
+.strip-empty { padding: 0.75rem 0; font-size: 0.8125rem; color: var(--ewt-muted); }
 @media (min-width: 900px) { .strip { flex-wrap: wrap; overflow: visible; } }
 .frame {
   position: relative; flex: 0 0 auto; scroll-snap-align: start;

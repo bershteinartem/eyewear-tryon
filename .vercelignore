@@ -2,6 +2,7 @@
 исходники лица
 public/dev
 assets-src/products
+assets-src/sync
 generator/.venv
 tests/fixtures-local
 node_modules

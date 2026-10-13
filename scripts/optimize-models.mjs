@@ -1,4 +1,5 @@
 // Compresses generator output (assets-src/models-raw/*.glb) into public/models with meshopt.
+//   node scripts/optimize-models.mjs [src dst [file.glb ...]]   (per-product frames: sync.py)
 import { NodeIO } from '@gltf-transform/core';
 import { ALL_EXTENSIONS, EXTMeshoptCompression } from '@gltf-transform/extensions';
 import { dedup, prune, quantize, reorder, meshopt } from '@gltf-transform/functions';
@@ -6,8 +7,7 @@ import { MeshoptEncoder, MeshoptDecoder } from 'meshoptimizer';
 import { readdirSync, mkdirSync, statSync, copyFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 
-const src = 'assets-src/models-raw';
-const dst = 'public/models';
+const [src = 'assets-src/models-raw', dst = 'public/models', ...only] = process.argv.slice(2);
 mkdirSync(dst, { recursive: true });
 await MeshoptEncoder.ready;
 await MeshoptDecoder.ready;
@@ -15,7 +15,7 @@ const io = new NodeIO()
   .registerExtensions(ALL_EXTENSIONS)
   .registerDependencies({ 'meshopt.encoder': MeshoptEncoder, 'meshopt.decoder': MeshoptDecoder });
 
-for (const file of readdirSync(src).filter((f) => f.endsWith('.glb'))) {
+for (const file of (only.length ? only : readdirSync(src).filter((f) => f.endsWith('.glb')))) {
   const doc = await io.read(join(src, file));
   await doc.transform(
     dedup(),

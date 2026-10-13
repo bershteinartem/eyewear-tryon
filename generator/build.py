@@ -96,6 +96,13 @@ PRESETS = {
     "acetate_honey": dict(base=(0.78, 0.40, 0.10), rough=0.06, coat=1.0, coat_rough=0.02, transmission=0.75),
     "metal_gold": dict(base=(1.0, 0.766, 0.336), metallic=1.0, rough=0.22),
     "metal_silver": dict(base=(0.93, 0.93, 0.94), metallic=1.0, rough=0.18),
+    # the rest of the widget's finishes (src/core/render/materials.ts); the widget re-materials the
+    # frame at runtime, these only make the GLB look right on its own
+    "acetate_havana": dict(base=(1, 1, 1), tex="havana", rough=0.1, coat=1.0, coat_rough=0.02),
+    "acetate_crystal": dict(base=(0.89, 0.87, 0.83), rough=0.04, coat=1.0, coat_rough=0.02, transmission=0.92),
+    "acetate_burgundy": dict(base=(0.066, 0.008, 0.012), rough=0.1, coat=1.0, coat_rough=0.02, transmission=0.25),
+    "metal_gunmetal": dict(base=(0.07, 0.07, 0.08), metallic=1.0, rough=0.24),
+    "metal_rose": dict(base=(0.91, 0.66, 0.54), metallic=1.0, rough=0.22),
     "lens": dict(base=(1, 1, 1), rough=0.0, transmission=1.0, ior=1.6),
     "pad": dict(base=(0.95, 0.95, 0.92), rough=0.3, transmission=0.85, ior=1.42),
     "skin": dict(base=(0.72, 0.5, 0.4), rough=0.5),
@@ -961,18 +968,26 @@ def main():
     ap.add_argument("--thumbs", default=None, help="directory for transparent PNG thumbnails")
     ap.add_argument("--textures", default=None, help="directory for runtime acetate textures")
     ap.add_argument("--photo", default=None, help="directory for a white-background front 'product photo' (round-trip tests)")
+    ap.add_argument("--spec", default=None, help="JSON {name: spec} to build instead of specs.json (per-product frames from sync.py)")
     args = ap.parse_args(argv)
-    with open(os.path.join(HERE, "specs.json")) as f:
+    with open(args.spec or os.path.join(HERE, "specs.json")) as f:
         specs = json.load(f)
     shapes = list(specs) if args.shape == "all" else args.shape.split(",")
     os.makedirs(args.out, exist_ok=True)
     reports = {}
     for shape in shapes:
-        specs[shape] = apply_reference(specs[shape])
-        reset_scene()
-        _TEX_CACHE.clear()
-        root, fit, fr = build(shape, specs[shape])
-        report = validate(root, specs[shape], fit)
+        try:
+            specs[shape] = apply_reference(specs[shape])
+            reset_scene()
+            _TEX_CACHE.clear()
+            root, fit, fr = build(shape, specs[shape])
+            report = validate(root, specs[shape], fit)
+        except Exception as e:  # noqa: BLE001  one bad product must not stop a catalogue batch
+            import traceback
+            traceback.print_exc()
+            reports[shape] = {"ok": False, "error": f"{type(e).__name__}: {e}", "checks": {}}
+            print(f"[generator] {shape}: ERROR {e}")
+            continue
         reports[shape] = report
         path = os.path.join(args.out, f"{shape}.glb")
         export_glb(root, path)

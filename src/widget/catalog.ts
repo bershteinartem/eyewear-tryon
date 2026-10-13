@@ -1,4 +1,4 @@
-import type { FinishPreset, LensPreset } from '../core/render/materials';
+import type { FinishPreset, FrameLook, LensPreset, ProductTexture } from '../core/render/materials';
 import { FRAME_SHAPE_RU, FRAME_SHAPES, type FrameShape } from '../core/faceShape/recommend';
 
 const FINISHES: FinishPreset[] = [
@@ -26,6 +26,11 @@ export interface Variant {
   temples?: FinishPreset;
   metal?: FinishPreset;
   lens?: LensPreset;
+  /** the product's own colour over the front / temple finish, #rrggbb */
+  color?: string;
+  templesColor?: string;
+  /** the product's own front texture, cut from its photo by generator/photo/texture.py */
+  texture?: ProductTexture;
 }
 
 export interface Product {
@@ -47,6 +52,7 @@ export interface Product {
 
 type Raw = Record<string, unknown>;
 const str = (v: unknown): v is string => typeof v === 'string' && v.length > 0;
+const hex = (v: unknown): string | undefined => (typeof v === 'string' && /^#[0-9a-f]{6}$/i.test(v) ? v : undefined);
 const num = (v: unknown): number | undefined => (typeof v === 'number' && Number.isFinite(v) ? v : typeof v === 'string' && v.trim() !== '' && Number.isFinite(+v) ? +v : undefined);
 
 function parseVariant(v: Raw, i: number, errors: string[]): Variant | null {
@@ -66,7 +72,18 @@ function parseVariant(v: Raw, i: number, errors: string[]): Variant | null {
     temples: opt(v.temples, FINISHES, 'temples'),
     metal: opt(v.metal, FINISHES, 'metal'),
     lens: opt(v.lens, LENSES, 'lens'),
+    color: hex(v.color),
+    templesColor: hex(v.templesColor),
+    texture: parseTexture(v.texture),
   };
+}
+
+function parseTexture(t: unknown): ProductTexture | undefined {
+  const r = t as { url?: unknown; box?: unknown } | undefined;
+  if (!r || !str(r.url) || !Array.isArray(r.box) || r.box.length !== 4) return undefined;
+  const box = r.box.map(num);
+  if (box.some((v) => v === undefined) || box[0]! >= box[1]! || box[2]! >= box[3]!) return undefined;
+  return { url: r.url, box: box as [number, number, number, number] };
 }
 
 export function parseProduct(raw: unknown): { product: Product | null; errors: string[] } {
@@ -131,8 +148,8 @@ export function thumbUrl(p: Product, assetsBase: string): string {
   return p.image ?? `${assetsBase}models/thumbs/${p.shape}.png`;
 }
 
-export function variantLook(v: Variant): { front: FinishPreset; temples?: FinishPreset; metal?: FinishPreset; lens?: LensPreset } {
-  return { front: v.front, temples: v.temples, metal: v.metal, lens: v.lens };
+export function variantLook(v: Variant): FrameLook {
+  return { front: v.front, temples: v.temples, metal: v.metal, lens: v.lens, frontColor: v.color, templesColor: v.templesColor, frontTexture: v.texture };
 }
 
 /**

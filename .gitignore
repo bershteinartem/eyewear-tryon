@@ -14,6 +14,9 @@ public/dev
 *.mov
 generator/.venv
 assets-src/products
+# catalogue sync: crawl state, per-product GLBs and the published try-on catalogue (rebuilt by sync.py)
+assets-src/sync
+public/sku
 
 # python caches, deploy tool state
 __pycache__/

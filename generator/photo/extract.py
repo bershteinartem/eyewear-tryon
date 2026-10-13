@@ -24,12 +24,18 @@ GROOVE_MM = 0.6  # lens edge sits this deep in the rim on each side
 
 
 def foreground_mask(img, thresh=26.0):
+    if os.environ.get('EWT_SEGMENTER') == 'sam':  # learned segmentation (segment.py) instead of the colour threshold
+        import segment
+        return segment.frame_mask(img)
     thresh = float(os.environ.get('EWT_FG_THRESH', thresh))
     lab = cv2.cvtColor(img, cv2.COLOR_BGR2LAB).astype(np.float32)
     white = np.array([255.0, 128.0, 128.0])
     d = np.linalg.norm(lab - white, axis=2)
     fg = (d > thresh).astype(np.uint8)
     fg = cv2.morphologyEx(fg, cv2.MORPH_OPEN, np.ones((3, 3), np.uint8))
+    close = int(os.environ.get('EWT_FG_CLOSE', 0))  # px; bridges highlight gaps in thin metal rims
+    if close:
+        fg = cv2.morphologyEx(fg, cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (close, close)))
     # keep the frame: the largest connected component (+ anything overlapping its bbox closely)
     n, lab_img, stats, _ = cv2.connectedComponentsWithStats(fg, 8)
     if n <= 1:
@@ -144,11 +150,68 @@ def lens_polar(fg, bg, cx, cy, mid_x):
     r_in = np.where(too_thick & ~at_mid, np.nan, r_in)
     r_in_fit = robust_fourier(theta, r_in, envelope=True)
     # the outer silhouette has sharp features (bridge, end pieces): light circular median only
-    ro = fill(r_out)
+    ro = remove_temple_horns(theta, fill(r_out), r_in_fit, side, at_mid)
     k = 5
     padded = np.concatenate([ro[-k:], ro, ro[:k]])
     r_out_fit = np.array([np.median(padded[i:i + 2 * k + 1]) for i in range(len(ro))])
     return theta, r_in_fit, r_out_fit, r_in, r_out
+
+HORN_SUSPECT = []  # filled per extract() call: corner-step score, see remove_temple_horns
+
+
+def remove_temple_horns(theta, r_out, r_in, side, at_mid):
+    """Front views shot from slightly above show the temples rising over the top rim at the temporal
+    corners, so the outer edge runs up the temple. Real corner flares (wayfarer, cat-eye) thicken the
+    rim smoothly; a temple joins it with a jump of several rim widths between neighbouring rays. Between
+    such a jump and the point where the rim is back to its own width, the rim width is interpolated."""
+    n = len(theta)
+    thick = r_out - r_in
+    med = float(np.median(thick[~at_mid]))
+    # upper temporal sector, 3..80 degrees from the temporal axis
+    ang = np.degrees(np.arctan2(np.sin(theta), side * np.cos(theta)))
+    sector = (ang > 3) & (ang < 80) & ~at_mid
+    idx = np.nonzero(sector)[0]
+    order = idx[np.argsort(ang[idx])]  # sector rays from the temporal axis upwards
+    if len(order) > 8:
+        ts = thick[order]
+        step6 = float(np.abs(np.convolve(np.diff(ts), np.ones(6), "valid")).max() / med)
+        # kept for calibration only: on the first 39 catalogue frames clean acetate corners scored
+        # 1.3..2.5 and frames with temples above the rim 1.4..4, so it can't flag them on its own
+        if step6 > 1.0 and ts.max() / med > 3.3:
+            HORN_SUSPECT.append(round(step6, 2))
+    jump = np.abs(np.diff(thick, append=thick[:1]))
+    big = np.nonzero(sector & (jump > max(2.0 * med, 6.0)))[0]
+    if not len(big):
+        return r_out
+    pos = {int(r): i for i, r in enumerate(order)}
+    hits = sorted(pos[int(b)] for b in big if int(b) in pos)
+    # the horn spans from the first jump to the last; with one jump it runs on the high side until
+    # the width is back near the level on the low side
+    lo, hi = hits[0], hits[-1] + 1
+    t = thick[order]
+    if lo == hi - 1:
+        j = lo
+        if t[min(j + 1, len(t) - 1)] > t[j]:  # rises at j: horn above the jump
+            base = t[j]
+            k = j + 1
+            while k < len(t) - 1 and t[k] > base + 0.3 * med:
+                k += 1
+            lo, hi = j, k
+        else:  # falls after j: horn below the jump
+            base = t[min(j + 1, len(t) - 1)]
+            k = j
+            while k > 0 and t[k] > base + 0.3 * med:
+                k -= 1
+            lo, hi = k, j + 1
+    if hi - lo < 2:
+        return r_out
+    a, b = t[lo], t[min(hi, len(t) - 1)]
+    t = t.copy()
+    t[lo:hi + 1] = np.linspace(a, b, hi - lo + 1)[: len(t[lo:hi + 1])]
+    out = r_out.copy()
+    out[order] = r_in[order] + t
+    return out
+
 
 def centre_of(theta, r, cx, cy):
     x = cx + r * np.cos(theta)
@@ -169,6 +232,7 @@ def fill_islands(fg, bg, max_frac=0.004):
 
 
 def extract(img, size, construction):
+    HORN_SUSPECT.clear()
     fg = foreground_mask(img)
     bg = background_mask(fg)
     fg = fill_islands(fg, bg)
@@ -297,6 +361,7 @@ def extract(img, size, construction):
         "bridge": bridge,
         "rim_colour": colour,
         "rim_variance": round(variance, 1),
+        "temples_above_rim": max(HORN_SUSPECT) if HORN_SUSPECT else None,
         "_debug": {"L": L, "R": R, "fg": fg, "bg": bg},
     }
 

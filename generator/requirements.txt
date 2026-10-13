@@ -1,0 +1,8 @@
+# generator/.venv (python3 -m venv generator/.venv && generator/.venv/bin/pip install -r generator/requirements.txt)
+numpy==2.5.3
+opencv-python-headless==5.0.0.93
+pillow==12.3.0
+# SAM 2 segmentation (generator/photo/segment.py)
+torch==2.14.1
+torchvision==0.29.1
+transformers==5.19.0

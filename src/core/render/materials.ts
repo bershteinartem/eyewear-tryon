@@ -122,8 +122,52 @@ function sharedTexture(name: string): Texture {
   return t;
 }
 
-export function finishMaterial(preset: FinishPreset, tier: QualityTier, _existingMap?: Texture | null): MeshPhysicalMaterial {
-  const d = FINISHES[preset];
+/**
+ * Physical material of a finish. `color` (CSS hex) keeps the preset's physics (metal, acetate gloss,
+ * translucency) but takes a product's own colour, e.g. a grey acetate or a red metal that has no
+ * preset. Textured finishes (tortoise, havana) ignore it: their colour is in the texture.
+ */
+/** A product's own front texture, cut from its photo: url + the box it covers in frame millimetres. */
+export interface ProductTexture {
+  url: string;
+  /** [x0, x1, z0, z1] in mm; x right, z up, origin halfway between the lens centres */
+  box: [number, number, number, number];
+}
+
+const productTextures = new Map<string, Texture>();
+
+/**
+ * The generator's front UVs are planar, u = x / 50 mm and v = z / 50 mm (glTF stores 1 - v). A product
+ * texture covers `box`, so uv' = repeat * uv + offset maps the box onto [0, 1].
+ */
+function productTexture(t: ProductTexture): Texture {
+  const key = `${t.url}|${t.box.join(',')}`;
+  let tex = productTextures.get(key);
+  if (!tex) {
+    const [x0, x1, z0, z1] = t.box;
+    tex = new TextureLoader().load(t.url);
+    tex.colorSpace = SRGBColorSpace;
+    tex.anisotropy = 4;
+    tex.repeat.set(50 / (x1 - x0), -50 / (z1 - z0));
+    tex.offset.set(-x0 / (x1 - x0), (50 - z0) / (z1 - z0));
+    productTextures.set(key, tex);
+  }
+  return tex;
+}
+
+export function finishMaterial(
+  preset: FinishPreset,
+  tier: QualityTier,
+  _existingMap?: Texture | null,
+  color?: string,
+  texture?: ProductTexture,
+): MeshPhysicalMaterial {
+  const d0 = FINISHES[preset];
+  const d = texture
+    ? { ...d0, color: '#ffffff', texture: undefined }
+    : color && !d0.texture
+      ? { ...d0, color, attenuation: d0.transmission ? color : d0.attenuation }
+      : d0;
   const m = new MeshPhysicalMaterial({
     color: new Color(d.color),
     metalness: d.metal ? 1 : 0,
@@ -136,8 +180,10 @@ export function finishMaterial(preset: FinishPreset, tier: QualityTier, _existin
     m.ior = 1.49; // cellulose acetate
     m.specularIntensity = 0.6;
   }
-  // the shared photo texture (textures/tortoise.jpg) wins over whatever the generator embedded
-  if (d.texture) m.map = sharedTexture(d.texture);
+  // the product's own photo texture, else the shared one (textures/tortoise.jpg), wins over whatever the
+  // generator embedded
+  if (texture) m.map = productTexture(texture);
+  else if (d.texture) m.map = sharedTexture(d.texture);
   if (d.transmission) {
     if (tier === 'high') {
       m.transmission = d.transmission;
@@ -215,6 +261,11 @@ export interface FrameLook {
   metal?: FinishPreset;
   tips?: FinishPreset;
   lens?: LensPreset;
+  /** product colour over the front / temple finish (CSS hex) */
+  frontColor?: string;
+  templesColor?: string;
+  /** the product's own front texture (from its photo) */
+  frontTexture?: ProductTexture;
 }
 
 /** Default look per generator material preset (stored on the GLB materials by Blender). */
@@ -242,10 +293,10 @@ export function applyLook(root: Object3D, look: Partial<FrameLook>, tier: Qualit
         break;
       }
       case 'frame_front':
-        next = finishMaterial(look.front ?? fallback, tier, map);
+        next = finishMaterial(look.front ?? fallback, tier, map, look.frontColor, look.frontTexture);
         break;
       case 'frame_temple':
-        next = finishMaterial(look.temples ?? look.front ?? fallback, tier, map);
+        next = finishMaterial(look.temples ?? look.front ?? fallback, tier, map, look.templesColor ?? (look.temples ? undefined : look.frontColor));
         break;
       case 'metal':
         next = finishMaterial(look.metal ?? (look.front?.startsWith('metal') ? look.front : 'metal_silver'), tier, map);
@@ -255,7 +306,7 @@ export function applyLook(root: Object3D, look: Partial<FrameLook>, tier: Qualit
         break;
       case 'pad':
         // metal frames: clear silicone pads; acetate frames: pads are part of the front
-        next = old.userData?.preset === 'pad' ? padMaterial() : finishMaterial(look.front ?? fallback, tier, map);
+        next = old.userData?.preset === 'pad' ? padMaterial() : finishMaterial(look.front ?? fallback, tier, map, look.frontColor);
         break;
       default:
         next = finishMaterial(fallback, tier, map);

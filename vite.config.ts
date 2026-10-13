@@ -13,6 +13,7 @@ export default defineConfig({
       input: {
         demo: resolve(__dirname, 'index.html'),
         debug: resolve(__dirname, 'pages/debug.html'),
+        catalog: resolve(__dirname, 'pages/catalog.html'),
       },
     },
   },

@@ -9,7 +9,8 @@
     "models": "/Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup -P generator/build.py -- --shape all --out assets-src/models-raw && node scripts/optimize-models.mjs",
     "assets": "node scripts/copy-mediapipe.mjs",
     "build:site": "vite build",
-    "package:wp": "npm run build && node scripts/package-wp.mjs"
+    "package:wp": "npm run build && node scripts/package-wp.mjs",
+    "sync": "generator/.venv/bin/python generator/photo/sync.py"
   },
   "license": "ISC",
   "description": "Realistic 3D eyewear virtual try-on widget with face-shape and size recommendations",

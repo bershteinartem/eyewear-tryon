@@ -866,7 +866,7 @@ def setup_render(engine="CYCLES"):
     nt = world.node_tree
     nt.nodes.clear()
     env = nt.nodes.new("ShaderNodeTexEnvironment")
-    env.image = bpy.data.images.load("/Applications/Blender.app/Contents/Resources/5.1/datafiles/studiolights/world/interior.exr")
+    env.image = bpy.data.images.load(os.path.join(bpy.utils.system_resource("DATAFILES"), "studiolights", "world", "interior.exr"))
     bg = nt.nodes.new("ShaderNodeBackground")
     bg.inputs["Strength"].default_value = 1.2
     flat = nt.nodes.new("ShaderNodeBackground")

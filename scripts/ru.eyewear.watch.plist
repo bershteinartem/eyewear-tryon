@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <!-- Euro-optica try-on: check the shop's catalogue every 15 minutes, update + deploy on a change.
+       Load:   launchctl load ~/Library/LaunchAgents/ru.eyewear.watch.plist
+       Unload: launchctl unload ~/Library/LaunchAgents/ru.eyewear.watch.plist -->
+  <key>Label</key>
+  <string>ru.eyewear.watch</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/Users/art/Developer/eyewear-tryon/generator/.venv/bin/python</string>
+    <string>/Users/art/Developer/eyewear-tryon/generator/photo/watch.py</string>
+  </array>
+  <key>WorkingDirectory</key>
+  <string>/Users/art/Developer/eyewear-tryon</string>
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>PATH</key>
+    <string>/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin</string>
+  </dict>
+  <key>StartInterval</key>
+  <integer>900</integer>
+  <key>RunAtLoad</key>
+  <true/>
+  <key>StandardOutPath</key>
+  <string>/Users/art/Developer/eyewear-tryon/assets-src/sync/watch.log</string>
+  <key>StandardErrorPath</key>
+  <string>/Users/art/Developer/eyewear-tryon/assets-src/sync/watch.log</string>
+</dict>
+</plist>

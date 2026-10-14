@@ -396,7 +396,14 @@ def build(batch, state, workers=4):
 
 def accept(ids, state):
     """Publish models a person checked although the generator's self-check flagged them (e.g. a few
-    thousand triangles over the budget): compress the existing raw GLB, no rebuild."""
+    thousand triangles over the budget): compress the existing raw GLB, no rebuild. A built model listed only
+    for its silhouette is already published: it just leaves the review queue."""
+    for k in ids:
+        st = state.get(k, {})
+        if st.get("status") in ("built", "base") and st.get("review_reason"):
+            st.setdefault("notes", []).append(f"accepted by a person despite: {st.pop('review_reason')}")
+            st["accepted"] = time.strftime("%Y-%m-%d %H:%M")
+            log(f"{k} accepted")
     ids = [k for k in ids if state.get(k, {}).get("status") == "review" and os.path.exists(os.path.join(RAW_MODELS, f"{k}.glb"))]
     if not ids:
         return
@@ -677,6 +684,7 @@ def main():
     ap.add_argument("--web-all", action="store_true", help="search retailers for every brand, not only sources.WEB_BRANDS")
     ap.add_argument("--single", action="store_true", help="also try products with one (3/4) photo: front from siblings / retailers")
     ap.add_argument("--models-url", default="/sku/", help="URL prefix of the GLBs in the published catalogue")
+    ap.add_argument("--workers", type=int, default=int(os.environ.get("EWT_WORKERS", 4)), help="parallel markup / Blender processes")
     a = ap.parse_args()
 
     # one sync at a time (a rebuild, the change trigger, a manual run): the others wait for the lock
@@ -710,9 +718,9 @@ def main():
         ids = a.ids.split(",") if a.ids else None
         keys = select(cur, state, a.limit, ids, a.seed, single=a.single)
         log(f"markup: {len(keys)} product(s)")
-        batch = do_markup(keys, cur, state, approve=set((a.approve or "").split(",")) - {""}, web=not a.no_web, web_all=a.web_all)
+        batch = do_markup(keys, cur, state, approve=set((a.approve or "").split(",")) - {""}, web=not a.no_web, web_all=a.web_all, workers=a.workers)
         dump(STATE, state)
-        build(batch, state)
+        build(batch, state, workers=a.workers)
         silhouette_qa(list(batch), state, cur)
         log(f"lens library: {update_library(state)} real front contour(s)")
         qa_sheet(list(batch), state, os.path.join(SYNC, f"qa-{time.strftime('%Y%m%d-%H%M')}.jpg"))

@@ -32,7 +32,8 @@ def foreground_mask(img, thresh=26.0):
     white = np.array([255.0, 128.0, 128.0])
     d = np.linalg.norm(lab - white, axis=2)
     fg = (d > thresh).astype(np.uint8)
-    fg = cv2.morphologyEx(fg, cv2.MORPH_OPEN, np.ones((3, 3), np.uint8))
+    if os.environ.get('EWT_FG_OPEN', '1') != '0':
+        fg = cv2.morphologyEx(fg, cv2.MORPH_OPEN, np.ones((3, 3), np.uint8))
     close = int(os.environ.get('EWT_FG_CLOSE', 0))  # px; bridges highlight gaps in thin metal rims
     if close:
         fg = cv2.morphologyEx(fg, cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (close, close)))
@@ -220,6 +221,30 @@ def remove_temple_horns(theta, r_out, r_in, side, at_mid):
     return out
 
 
+def rim_colour(img, fg, cx, cy, theta, r_in, r_out):
+    """Frame colour over the rim band: (#rrggbb of the darker half, #rrggbb of all, brightness spread).
+    Every ray, three points across the rim. Edge pixels blend with the white background and glints are
+    white too, both only ever lighten a pixel, so the darker half of the band is a plastic frame's own
+    colour. Polished metal is different: its dark half is the mirrored surroundings and the eye reads the
+    metal from the whole band."""
+    h, w = fg.shape[:2]
+    band = []
+    for t, ri, ro in zip(theta, r_in, r_out):
+        for f in (0.3, 0.5, 0.7):
+            rr = ri + (ro - ri) * f
+            x, y = int(cx + rr * math.cos(t)), int(cy - rr * math.sin(t))
+            if 0 <= x < w and 0 <= y < h and fg[y, x]:
+                band.append(img[y, x])
+    if not band:
+        return "#000000", "#000000", 0.0
+    band = np.array(band)
+    lum = cv2.cvtColor(band.reshape(-1, 1, 3).astype(np.uint8), cv2.COLOR_BGR2LAB)[:, 0, 0].astype(float)
+    rgb = band[:, ::-1].astype(float)
+    dark = rgb[lum <= np.median(lum)]
+    hx = lambda c: "#%02x%02x%02x" % tuple(int(v) for v in c)  # noqa: E731
+    return hx(np.median(dark, 0)), hx(np.median(rgb, 0)), float(np.std(rgb.mean(1)))
+
+
 def centre_of(theta, r, cx, cy):
     x = cx + r * np.cos(theta)
     y = cy - r * np.sin(theta)
@@ -342,18 +367,8 @@ def extract(img, size, construction):
             bridge = {"cy": float((yc - (best[0] + best[-1]) / 2) / px_per_mm), "h": float(len(best) / px_per_mm),
                       "segments": len(segs)}
 
-    # colour of the rim (median over the rim band of the left lens)
-    band = []
-    for t, ri, rr in zip(L["theta"][::6], L["r_in"][::6], L["r_out"][::6]):
-        rr2 = (ri + rr) / 2
-        x = int(L["cx"] + rr2 * math.cos(t))
-        y = int(L["cy"] - rr2 * math.sin(t))
-        if 0 <= x < w and 0 <= y < h and fg[y, x]:
-            band.append(img[y, x])
-    band = np.array(band) if band else np.zeros((1, 3))
-    rgb = band[:, ::-1].astype(float)
-    colour = "#%02x%02x%02x" % tuple(int(v) for v in np.median(rgb, 0))
-    variance = float(np.std(rgb.mean(1)))
+    # colour of the rim over the rim band of the left lens
+    colour, colour_all, variance = rim_colour(img, fg, L["cx"], L["cy"], L["theta"], L["r_in"], L["r_out"])
 
     return {
         "px_per_mm": float(px_per_mm),
@@ -367,6 +382,7 @@ def extract(img, size, construction):
                    "median": round(float(np.median(rim)), 2)},
         "bridge": bridge,
         "rim_colour": colour,
+        "rim_colour_all": colour_all,
         "rim_variance": round(variance, 1),
         "temples_above_rim": max(HORN_SUSPECT) if HORN_SUSPECT else None,
         "_debug": {"L": L, "R": R, "fg": fg, "bg": bg},

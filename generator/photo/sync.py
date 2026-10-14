@@ -39,6 +39,7 @@ ROOT = os.path.dirname(GEN)
 sys.path.insert(0, HERE)
 import auto  # noqa: E402
 import catalog  # noqa: E402
+import colour  # noqa: E402
 import sources  # noqa: E402
 from extract import draw_debug  # noqa: E402
 
@@ -158,7 +159,23 @@ def spec_for(ref_path, res, specs):
     thin = thinnest_rim(res)
     if thin is not None:
         spec["bevel"] = round(float(min(spec.get("bevel", 1.0), max(0.2, 0.3 * thin))), 2)
-    spec["material"] = {k2: v for k2, v in a["finish"].items() if k2 != "color"}
+    spec["material"] = {k2: v for k2, v in a["finish"].items() if k2 not in ("color", "photo")}
+    if cons == "acetate":
+        # front plate thickness follows the rim: thin kids' / slim fronts, ordinary ones, chunky slabs
+        med = res["rim_mm"]["median"]
+        spec["depth"] = 3.6 if med < 3.0 else (6.0 if med > 6.0 else max(spec.get("depth", 4.6), 4.4))
+    topo = res.get("topology") or {}
+    if topo.get("rim") in ("semi", "none"):
+        spec["rim_type"] = topo["rim"]
+        if cons == "acetate":  # an acetate bar over a semi-rimless lens: the browline brow without its wire
+            spec["construction"] = "browline"
+            spec.setdefault("brow_cut", 0.0)
+            b = spec.get("bridge", {})
+            spec["bridge"] = {**b, "y": b.get("y", b.get("cy", 6.0)), "rise": b.get("rise", 1.8)}
+    if topo.get("top_bar"):
+        spec["bridge"] = {**spec.get("bridge", {}), "type": "double", "top_y": topo["top_bar"]["y_mm"]}
+        spec["bridge"].setdefault("y", 6.0)
+        spec["bridge"].setdefault("rise", 1.8)
     if cons == "metal":
         spec["material"]["tips"] = "acetate_black"
     return spec, base
@@ -168,7 +185,10 @@ def base_model(p, d):
     """State for a product without measured geometry: the widget's base model of a shape class, scaled to
     the printed size (approximateModel in the catalogue). Shape class from the material, colour from the
     product's own photo and colour words."""
-    cons = "metal" if "металл" in (p.get("material") or "").lower() else "acetate"
+    m = (p.get("material") or "").lower()
+    # "Комби" (combined) without a measurement: most are metal fronts with plastic temples (hand labels:
+    # 36 of 52; for base models 12 of 16, colour words don't tell)
+    cons = "metal" if "металл" in m or "комби" in m else "acetate"
     colour = sources.own_colour(d) or "#222222"
     return {"status": "base", "tier": "base", "construction": cons, "shape": "oval" if cons == "metal" else "rectangle",
             "finish": auto.finishes_of(cons, (p.get("colors") or []) + (p.get("main_colors") or []), colour)}
@@ -194,15 +214,16 @@ def product_extras(p, d, res, debug, work, src=None):
         if img is None:
             continue
         tc = threequarter.temple_colour(auto.whiten(img) if auto.background_level(img) < 245 else img)
-        front_c = a["finish"].get("color") or res["rim_colour"]
-        if tc and float(np.linalg.norm(auto._lab(tc) - auto._lab(front_c))) > 25:
-            out["temples_colour"] = tc
+        if tc and float(np.linalg.norm(auto._lab(tc) - auto._lab(res["rim_colour"]))) > 25:
+            # both are photo colours; the temples get the material colour that renders like the photo
+            out["temples_colour"] = colour.material_colour(tc, "metal" if a["construction"] == "metal" else "glossy")
         break
     return out
 
 
 def update_library(state):
-    """Real front contours (unit width) of every exact model: the shape prior for 3/4 reconstructions."""
+    """Real fronts of every exact model (unit lens width): lens contour, outer edge and bridge, the shape
+    prior for 3/4 reconstructions (threequarter.snap / fit_plate)."""
     import threequarter
     lib = []
     for k, st in state.items():
@@ -211,8 +232,7 @@ def update_library(state):
                 ref = json.load(open(os.path.join(catalog.CACHE, k, "ref.json")))
             except (FileNotFoundError, ValueError):
                 continue
-            u = threequarter._unit(np.asarray(ref["lens_contour"], float))
-            lib.append({"id": k, "lens": np.round(u[::2], 4).tolist()})
+            lib.append(threequarter.plate_entry(k, ref))
     dump(threequarter.LIBRARY, lib)
     return len(lib)
 
@@ -223,7 +243,7 @@ _W = {}  # per-worker context for _mark_one (set by _init_worker)
 def _init_worker(cur, state, approve, web, web_all):
     import threequarter
     _W.update(cur=cur, state=state, approve=approve, web=web, web_all=web_all,
-              specs=json.load(open(os.path.join(GEN, "specs.json"))), library=threequarter.load_library())
+              specs=json.load(open(os.path.join(GEN, "specs.json"))), library=threequarter.load_plates())
 
 
 def _mark_one(k):
@@ -299,13 +319,14 @@ def _mark_one_inner(k, cur, state, approve, web, web_all, specs, library, out):
               tier="reconstructed" if a.get("source") == "3/4" else "exact",
               warnings=res["warnings"], notes=res["notes"], dbl=[res["DBL_listed"], res["DBL_measured"]], B=res["B"],
               photo_source={k2: v for k2, v in src.items() if k2 != "checked"} if src else {"kind": "own"},
-              photo_path=src["path"] if src else os.path.join(d, f"photo_{a['photo']}.jpg"), **extras)
+              photo_path=src["path"] if src else os.path.join(d, f"photo_{a['photo']}.jpg"),
+              rim=(res.get("topology") or {}).get("rim", "full"), double_bridge=bool((res.get("topology") or {}).get("top_bar")), **extras)
     out.append(f"{k} {st['status']} [{st['photo_source']['kind']}]: {a['shape']} ({a['shape_confidence']}) {a['construction']} {a['finish']} "
                f"B={res['B']} DBL {res['DBL_listed']}/{res['DBL_measured']} {'; '.join(res['warnings'])}")
     return k, st, (None if blocking else spec), out
 
 
-def do_markup(keys, cur, state, approve=(), web=True, web_all=False, workers=4):
+def do_markup(keys, cur, state, approve=(), web=True, web_all=False, workers=4, quiet=False):
     """Markup of a batch, in parallel worker processes (SAM and the photo maths are CPU-bound)."""
     batch = {}
     args = (cur, state, set(approve), web, web_all)
@@ -320,9 +341,36 @@ def do_markup(keys, cur, state, approve=(), web=True, web_all=False, workers=4):
         state[k] = st
         if spec is not None:
             batch[k] = spec
-        for ln in lines:
+        for ln in lines if not quiet else ():
             log(ln)
     return batch
+
+
+def refinish(keys, cur, state, workers=4):
+    """New colours and finishes without touching geometry: the markup runs again (photo colour, temple
+    colour, front texture), and only those results replace the old ones. A product whose markup now
+    lands on a different tier or construction keeps its old finish: that change needs a rebuild."""
+    keys = [k for k in keys if k in cur and state.get(k, {}).get("status") in ("built", "base")]
+    base = [k for k in keys if state[k]["status"] == "base"]
+    for k in base:
+        state[k]["finish"] = base_model(cur[k], os.path.join(catalog.CACHE, k))["finish"]
+    rest = [k for k in keys if k not in set(base)]
+    snap = {k: dict(state[k]) for k in rest}
+    fresh = dict(state)  # the other products stay as context (front views borrowed from siblings)
+    do_markup(rest, cur, fresh, web=False, workers=workers, quiet=True)
+    same = 0
+    for k in rest:
+        old, new = snap[k], fresh.get(k, {})
+        if new.get("finish") and new.get("tier") == old.get("tier") and new.get("construction") == old.get("construction"):
+            old["finish"] = new["finish"]
+            for f in ("temples_colour", "texture_box"):
+                if f in new:
+                    old[f] = new[f]
+                else:
+                    old.pop(f, None)
+            same += 1
+        state[k] = old
+    log(f"refinish: {len(base)} base model(s), {same}/{len(rest)} built model(s) with new colours")
 
 
 # ---------------------------------------------------------------- 3. build
@@ -625,8 +673,11 @@ def product_entry(k, p, st, models_url):
     fin = st["finish"]
     f = fin["front"]
     size = {k2: v for k2, v in p["size"].items() if v}
-    name = ", ".join(p.get("colors") or []) or FINISH_RU.get(f, f)
-    variant = {"id": "default", "name": name[:1].upper() + name[1:], "swatch": fin.get("color") or SWATCH.get(f, "#222"),
+    name = ", ".join(p.get("colors") or [])
+    if not name:
+        name = FINISH_RU[f] if f in ("acetate_tortoise", "acetate_havana", "acetate_crystal") or not fin.get("photo") \
+            else colour.FAMILY_RU.get(colour.family(fin["photo"], f.startswith("metal")), FINISH_RU.get(f, f))
+    variant = {"id": "default", "name": name[:1].upper() + name[1:], "swatch": fin.get("photo") or fin.get("color") or SWATCH.get(f, "#222"),
                "front": f, "temples": fin.get("temples", f)}
     if fin.get("color"):
         variant["color"] = fin["color"]
@@ -675,6 +726,7 @@ def main():
     ap.add_argument("--seed", type=int, default=1)
     ap.add_argument("--no-crawl", action="store_true", help="reuse assets-src/sync/catalog.json")
     ap.add_argument("--publish-only", action="store_true")
+    ap.add_argument("--refinish", action="store_true", help="new colours / finishes from the photos (--ids or every model), no rebuild, then publish")
     ap.add_argument("--reject", help="comma-separated ids to take off the try-on catalogue (until the product changes)")
     ap.add_argument("--approve", help="comma-separated ids to build despite markup warnings")
     ap.add_argument("--accept", help="comma-separated ids in review whose built model a person checked: publish it as is")
@@ -714,7 +766,9 @@ def main():
             log(f"{k} -> base model")
     if a.review_page:
         log(f"review page: {os.path.relpath(review_page(state, set(a.ids.split(',')) if a.ids else None), ROOT)}")
-    if not a.publish_only:
+    if a.refinish:
+        refinish(a.ids.split(",") if a.ids else list(state), cur, state, workers=a.workers)
+    elif not a.publish_only:
         ids = a.ids.split(",") if a.ids else None
         keys = select(cur, state, a.limit, ids, a.seed, single=a.single)
         log(f"markup: {len(keys)} product(s)")

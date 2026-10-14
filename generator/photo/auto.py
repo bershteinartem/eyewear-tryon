@@ -88,6 +88,8 @@ class mask_params:
     def __init__(self, thresh, close_px):
         if thresh == "sam":
             self.p = {"EWT_SEGMENTER": "sam", "EWT_FG_CLOSE": str(close_px)}
+        elif str(thresh).endswith("t"):  # thin-edge mode: no speckle opening, it would erase a 1 px lens edge
+            self.p = {"EWT_FG_THRESH": str(thresh)[:-1], "EWT_FG_CLOSE": str(close_px), "EWT_FG_OPEN": "0"}
         else:
             self.p = {"EWT_FG_THRESH": str(thresh), "EWT_FG_CLOSE": str(close_px)}
 
@@ -101,7 +103,10 @@ class mask_params:
 
 # tried in this order; thin gold or steel rims in highlights only separate from a white background
 # at low thresholds, and their gaps need closing before the lens openings are enclosed
-MASK_PARAMS = [(26, 0), (16, 0), (10, 0), (7, 0), (16, 9), (10, 15), (7, 21)]
+MASK_PARAMS = [(26, 0), (16, 0), (10, 0), (7, 0), (16, 9), (10, 15), (7, 21),
+               # semi-rimless and rimless frames: below the lens there is only its polished edge or a nylon
+               # line, 1 px on a 600 px photo, which closes the opening only without the speckle filter
+               ("12t", 0), ("8t", 0)]
 # last resort: SAM 2 segmentation (segment.py) for crystal acetate, sunglasses, coloured backgrounds.
 # ~1-2 s per photo; EWT_USE_SAM=0 switches it off
 SAM_PARAM = ("sam", 0)
@@ -191,9 +196,14 @@ def pick_front(paths):
 
 def construction_of(material, rim_mm, from_34=False):
     """Shop material + rim measured on the photo -> generator construction. On a 3/4 view rim widths are
-    too rough to call a browline or to overrule the shop's material, so the material decides."""
+    too rough to call a browline or to overrule the shop's material, so the material decides, except for
+    "Комби" (combined), where only the rim tells metal from acetate."""
     m = (material or "").lower()
     if from_34:
+        if "комби" in m:
+            # metal front + plastic temples or the other way round: the lower rim decides. On 3/4 views
+            # (192 hand-labelled frames) metal fronts measure 0.8..1.06 mm there, acetate ones 1.3 and up
+            return "metal" if rim_mm["bottom"] < 1.2 else "acetate"
         return "metal" if ("металл" in m or "титан" in m) else "acetate"
     top, bottom, med = rim_mm["top"], rim_mm["bottom"], rim_mm["median"]
     if top > 2.6 and top > 2.2 * max(bottom, 0.5):
@@ -305,37 +315,33 @@ def _lab(h):
 
 
 def finishes_of(construction, colours, photo_hex):
-    """Front / temples / metal presets. The shop lists colour words alphabetically, so the word order
-    says nothing: of the presets the words name, the one closest to the rim colour on the photo wins.
-    When even that one is far from the photo (purple, teal...), the photo colour goes on top."""
+    """Front / temples / metal presets plus the material colour. The colour comes from the photo through
+    the render calibration (colour.py), so the model looks like the photo; the preset only sets the
+    physics: metal, glossy acetate, clear acetate or the tortoise pattern. The shop lists colour words
+    alphabetically, so the words decide only what a colour can't show: a pattern, transparency, and
+    which metal preset names the frame."""
+    import colour
     words = {c.strip().lower().replace("ё", "е") for c in colours or []}
     metal_c = {METAL_WORDS[w] for w in words if w in METAL_WORDS and (w in METALLIC or construction == "metal")}
-    plastic_c = {ACETATE_WORDS[w] for w in words if w in ACETATE_WORDS and w not in METALLIC}
-    pal = {**PHOTO_FINISH["acetate"], **PHOTO_FINISH["metal"]}
     c = _lab(photo_hex)
-    dist = lambda f: float(np.linalg.norm(_lab(pal[f]) - c))  # noqa: E731
-    plain = ("acetate_tortoise", "acetate_havana")
-
-    def pick(cands, kind):
-        if kind == "acetate" and words & TORTOISE_WORDS and c[0] < 140:
-            return "acetate_tortoise", None  # a pattern word on a dark rim (a light one is crystal + tortoise temples)
-        if cands:
-            f = min(cands, key=dist)
-            if dist(f) <= 35 or f in plain:
-                return f, None
-        # no usable word: nearest plain preset's physics with the photo colour on top
-        return finish_of(kind, photo_hex, exclude=plain), photo_hex
+    L, C = c[0] * 100 / 255, float(np.hypot(c[1] - 128, c[2] - 128))
+    pal = PHOTO_FINISH["metal"]
+    near_metal = lambda cands: min(cands, key=lambda f: float(np.linalg.norm(_lab(pal[f]) - c)))  # noqa: E731
 
     if construction == "metal":
-        f, col = pick(metal_c, "metal")
-        out = {"front": f, "temples": f, "metal": f}
+        f = near_metal(metal_c or pal)
+        return {"front": f, "temples": f, "metal": f, "color": colour.material_colour(photo_hex, "metal"), "photo": photo_hex}
+    if words & TORTOISE_WORDS and L < 55:
+        out = {"front": "acetate_tortoise", "temples": "acetate_tortoise"}  # a pattern word on a dark rim
+    elif ("прозрачный" in words and L > 55) or (L > 80 and C < 16):  # very light pastel acetate is clear; a dark rim is not, whatever the words
+        out = {"front": "acetate_crystal", "temples": "acetate_crystal"}
+        if C >= 4:  # a tinted clear acetate: the tint is the colour
+            out["color"] = colour.material_colour(photo_hex, "clear")
     else:
-        f, col = pick(plastic_c, "acetate")
-        out = {"front": f, "temples": f}
-        if construction == "browline":
-            out["metal"] = min(metal_c, key=dist) if metal_c else "metal_gold"
-    if col:
-        out["color"] = col
+        out = {"front": "acetate_black", "temples": "acetate_black", "color": colour.material_colour(photo_hex, "glossy")}
+    if construction == "browline":
+        out["metal"] = near_metal(metal_c) if metal_c else "metal_gold"
+    out["photo"] = photo_hex  # how the frame looks: the swatch
     return out
 
 
@@ -389,13 +395,29 @@ def markup(prod, photo_dir, front=None, colour_hex=None):
             if len(alt["warnings"]) < len(res["warnings"]):
                 res, debug = alt, alt_debug
                 res["mask"] = {"thresh": "sam", "close_px": 0}
+    _topology(res, debug, work, front_view=True)
     return res, debug, work
+
+
+def _topology(res, debug, work, front_view):
+    """Rim type (full / semi / none) and double bridge (topology.py) on the measured photo."""
+    import topology
+    d = debug["L"] if front_view else debug
+    rim, contrast = topology.rim_type(work, d["cx"], d["cy"], np.asarray(d["theta"]), np.asarray(d["r_in"]), np.asarray(d["r_out"]))
+    top_bar = None
+    # acetate fronts are one plate: a keyhole bridge also splits the midline column, so only metal bridges
+    # front views only: on a 3/4 view the far temple crosses the bridge column and reads as a second
+    # bar (12 false of 13 on the hand-labelled 3/4 photos)
+    if front_view and res["auto"]["construction"] in ("metal", "browline"):
+        double, top_bar = topology.double_bridge(debug["fg"], debug["L"], debug["R"], res["px_per_mm"], res["B"])
+    res["topology"] = {"rim": rim, "rim_contrast": contrast, "top_bar": top_bar}
 
 
 def _classify(res, prod, colour_hex, auto_info):
     """Construction, shape class, finish and sanity warnings on top of a geometry measurement."""
     cons = construction_of(prod.get("material"), res["rim_mm"], from_34=auto_info.get("source") == "3/4")
     shape, conf, feats = classify_shape(res["lens_contour"], cons)
+    # the darker half of the rim band for every material: the render calibration is measured the same way
     finish = finishes_of(cons, (prod.get("colors") or []) + (prod.get("main_colors") or []), colour_hex or res["rim_colour"])
     warnings = []
     if abs(res["DBL_measured"] - res["DBL_listed"]) > 2.0:
@@ -433,7 +455,7 @@ def markup_34(prod, photo_dir, library=None):
     if not prod.get("size") or not prod["size"].get("lensWidth") or not prod["size"].get("bridge"):
         raise ValueError(f"no frame size on the product page ({prod.get('size_raw')!r})")
     paths = [os.path.join(photo_dir, f"photo_{i}.jpg") for i in range(len(prod["images"]))]
-    lib = threequarter.load_library() if library is None else library
+    lib = threequarter.load_plates() if library is None else library
     err = None
     for i, path in enumerate(paths):
         img = cv2.imread(path)
@@ -460,5 +482,6 @@ def markup_34(prod, photo_dir, library=None):
             elif res["snap_distance"] > SNAP_MAX:
                 res["warnings"].append(f"lens shape unlike any real front (distance {res['snap_distance']:.3f})")
             res["mask"] = {"thresh": thresh, "close_px": close_px}
+            _topology(res, debug, work, front_view=False)
             return res, debug, work
     raise ValueError(f"3/4 reconstruction: {err}")

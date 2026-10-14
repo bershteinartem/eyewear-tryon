@@ -18,7 +18,7 @@ import os
 import cv2
 import numpy as np
 
-from extract import GROOVE_MM, N_RAYS, background_mask, fill_islands, foreground_mask, lens_polar, resample_closed
+from extract import GROOVE_MM, N_RAYS, background_mask, fill_islands, foreground_mask, lens_polar, resample_closed, rim_colour
 
 # apparent lens aspect on a 3/4 photo / true aspect = 1 / cos(effective yaw). Per photo it is estimated
 # from the near temple: its visible length against the printed temple length gives tan(yaw). The model
@@ -183,17 +183,10 @@ def _chamfer(a, b):
     return float(0.5 * (dd.min(1).mean() + dd.min(0).mean()))
 
 
-def reconstruct(img, size, library=None):
-    """Front-view geometry from a 3/4 photo: measure, unshear, convex hull, snap to real fronts."""
-    res = measure(img, size)
-    raw = np.asarray(res["lens_contour"])
-    lens = shear_and_hull(raw, res["squeeze"])
-    outer = np.asarray(res["outer_contour"])  # same centring as raw (measure() centres both on the opening)
-    lib = load_library() if library is None else library
-    lens, dist = snap(lens, lib)
-    # outer edge: rim widths measured on a 3/4 view are only reliable where the near rim is seen clear of
-    # the temple and the far half: the top and bottom medians, clamped to real rim widths and blended
-    # smoothly around the lens
+def outer_from_rims(lens, raw, outer, with_rims=False):
+    """Outer edge of a reconstructed lens from the rim widths measured on the 3/4 view. They are only
+    reliable where the near rim is seen clear of the temple and the far half: the top and bottom medians,
+    clamped to real rim widths and blended smoothly around the lens."""
     ang = np.arctan2(lens[:, 1], lens[:, 0])
     a_o, r_o = _polar(outer)
     _, r_raw = _polar(raw)
@@ -206,6 +199,95 @@ def reconstruct(img, size, library=None):
         bottom = top
     rim = bottom + (top - bottom) * (np.sin(ang) + 1) / 2
     outer_new = lens + np.stack([np.cos(ang), np.sin(ang)], 1) * rim[:, None]
+    return (outer_new, top, bottom) if with_rims else outer_new
+
+
+PLATE_PREFILTER = 40  # plates compared in full: the nearest by lens contour
+PLATE_W_OUTER = 2.0  # weight of the outer-edge misfit against the lens-contour misfit
+
+
+def load_plates(path=LIBRARY):
+    """Library entries with their whole front plate (unit lens width, lens box centred): lens, outer
+    contour, bridge. Entries written before plates were stored have no 'outer' and are skipped."""
+    if not os.path.exists(path):
+        return []
+    out = []
+    for e in json.load(open(path)):
+        if e.get("outer"):
+            out.append({"id": e["id"], "lens": np.asarray(e["lens"], float), "outer": np.asarray(e["outer"], float),
+                        "bridge": e.get("bridge")})
+    return out
+
+
+def plate_entry(k, ref):
+    """Library entry of an exact model's measured front (ref.json), unit lens width, lens box centred."""
+    lens = np.asarray(ref["lens_contour"], float)
+    outer = np.asarray(ref["outer_contour"], float)
+    c = (lens.min(0) + lens.max(0)) / 2
+    w = float(np.ptp(lens[:, 0]))
+    e = {"id": k, "lens": np.round((lens[::2] - c) / w, 4).tolist(), "outer": np.round((outer[::3] - c) / w, 4).tolist()}
+    if ref.get("bridge"):
+        e["bridge"] = {"cy": round(ref["bridge"]["cy"] / w, 4), "h": round(ref["bridge"]["h"] / w, 4)}
+    return e
+
+
+def _polar_about(q, centre, n=128):
+    return _polar(np.asarray(q, float) - centre, n)
+
+
+def fit_plate(lens, raw, outer, plates, A):
+    """The real front plate (lens + outer edge + bridge) that best explains a 3/4 measurement: lens
+    contour misfit + outer-edge misfit over the top and bottom (the sectors a 3/4 view shows clearly).
+    lens: unsheared hull (mm), raw / outer: measured contours (mm, same centring). Returns {lens, outer,
+    bridge, id, dist} in mm, lens width A, height between the measured and the plate's."""
+    u = _unit(lens)
+    c_raw = (raw.min(0) + raw.max(0)) / 2
+    w = float(np.ptp(lens[:, 0]))
+    ang, r_o = _polar_about(outer / w, c_raw / w)
+    deg = np.degrees(ang)
+    sect = ((deg > 45) & (deg < 135)) | ((deg < -45) & (deg > -135))
+    near = sorted(range(len(plates)), key=lambda i: _chamfer(u, plates[i]["lens"]))[:PLATE_PREFILTER]
+    best = None
+    for i in near:
+        p = plates[i]
+        d_lens = _chamfer(u, p["lens"])
+        _, r_p = _polar_about(p["outer"], np.zeros(2))
+        d_out = float(np.mean(np.abs(r_o[sect] - r_p[sect])))
+        sc = d_lens + PLATE_W_OUTER * d_out
+        if best is None or sc < best[0]:
+            best = (sc, p, d_lens)
+    _, p, d_lens = best
+    # lens height as snap() sets it: the measured one averaged with the nearest real fronts' at the measured
+    # width (one plate alone is a noisier height prior than SNAP_K of them)
+    B_meas = float(np.ptp(lens[:, 1]))
+    B_near = float(np.mean([np.ptp(plates[i]["lens"][:, 1]) for i in near[:SNAP_K]])) * w
+    B_plate = float(np.ptp(p["lens"][:, 1])) * A
+    ky = (B_meas + B_near) / 2 / B_plate
+    k = np.array([A, A * ky])
+    out = {"lens": resample_closed(p["lens"] * k, 128), "outer": resample_closed(p["outer"] * k, 192), "id": p["id"], "dist": d_lens}
+    if p.get("bridge"):
+        out["bridge"] = {"cy": p["bridge"]["cy"] * A * ky, "h": p["bridge"]["h"] * A * ky}
+    return out
+
+
+def reconstruct(img, size, library=None):
+    """Front-view geometry from a 3/4 photo: measure, unshear, convex hull, snap to real fronts."""
+    res = measure(img, size)
+    raw = np.asarray(res["lens_contour"])
+    lens = shear_and_hull(raw, res["squeeze"])
+    outer = np.asarray(res["outer_contour"])  # same centring as raw (measure() centres both on the opening)
+    lib = load_plates() if library is None else library
+    if lib and isinstance(lib[0], dict) and len(lib) >= SNAP_K:
+        # the real front plate that best explains the photo: its lens, outer edge and bridge
+        fit = fit_plate(lens, raw, outer, lib, size["lensWidth"])
+        lens, outer_new, dist = fit["lens"], fit["outer"], fit["dist"]
+        _, top, bottom = outer_from_rims(lens, raw, outer, with_rims=True)  # measured rims: construction
+        res["plate"] = fit["id"]
+        if fit.get("bridge"):
+            res["bridge"] = {k: round(float(v), 2) for k, v in fit["bridge"].items()}
+    else:  # a bare list of lens contours (old library format): averaged snap and a smooth rim
+        lens, dist = snap(lens, [e["lens"] if isinstance(e, dict) else e for e in lib])
+        outer_new, top, bottom = outer_from_rims(lens, raw, outer, with_rims=True)
     side_rim = round((top + bottom) / 2, 2)
     res["rim_mm"] = {"top": round(top, 2), "bottom": round(bottom, 2), "temporal": side_rim, "nasal": side_rim, "median": side_rim}
     res.update({"lens_contour": np.round(lens, 3).tolist(), "outer_contour": np.round(resample_closed(outer_new, 192), 3).tolist(),
@@ -251,13 +333,7 @@ def measure(img, size, squeeze=None):
     deg = np.degrees(ang)
     B = hole_h * sy + 2 * GROOVE_MM
     # rim colour on the near lens' rim band
-    band = []
-    for ang_i, ri, ro in zip(theta[::6], r_in[::6], r_out[::6]):
-        rr = (ri + ro) / 2
-        px, py = int(cx + rr * math.cos(ang_i)), int(cy - rr * math.sin(ang_i))
-        if 0 <= px < img.shape[1] and 0 <= py < img.shape[0] and fg[py, px]:
-            band.append(img[py, px])
-    rgb = np.median(np.array(band), 0)[::-1] if band else np.zeros(3)
+    colour, colour_all, variance = rim_colour(img, fg, cx, cy, theta, r_in, r_out)
     return {
         "px_per_mm": float(1 / sy),
         "A": A, "B": round(float(B), 1),
@@ -269,14 +345,15 @@ def measure(img, size, squeeze=None):
                    "temporal": round(q(np.abs(deg) < 25), 2), "nasal": round(q(np.abs(deg) > 155), 2),
                    "median": round(float(np.median(rim)), 2)},
         "bridge": None,
-        "rim_colour": "#%02x%02x%02x" % tuple(int(v) for v in rgb),
-        "rim_variance": 0.0,
+        "rim_colour": colour,
+        "rim_colour_all": colour_all,
+        "rim_variance": round(variance, 1),
         "temples_above_rim": None,
         "apparent_aspect": hole_h / hole_w,
         "squeeze": squeeze,
         "temple_cue": t,
         "near_side": side,
-        "_debug": {"theta": theta, "r_in": r_in, "r_out": r_out, "cx": cx, "cy": cy, "fg": fg, "bg": bg},
+        "_debug": {"theta": theta, "r_in": r_in, "r_out": r_out, "cx": cx, "cy": cy, "fg": fg, "bg": bg, "mid_x": mid_x},
     }
 
 
@@ -297,5 +374,5 @@ def temple_colour(img):
     px = img[(fg > 0) & region]
     if len(px) < 200:
         return None
-    rgb = np.median(px.astype(float), 0)[::-1]
-    return "#%02x%02x%02x" % tuple(int(v) for v in rgb)
+    from sources import dark_median
+    return dark_median(px)

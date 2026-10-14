@@ -9,6 +9,7 @@ import { join } from 'node:path';
 
 const [src = 'assets-src/models-raw', dst = 'public/models', ...only] = process.argv.slice(2);
 mkdirSync(dst, { recursive: true });
+const TEXTURED = new Set(['frame_front', 'frame_temple', 'temple_tip']);
 await MeshoptEncoder.ready;
 await MeshoptDecoder.ready;
 const io = new NodeIO()
@@ -17,9 +18,15 @@ const io = new NodeIO()
 
 for (const file of (only.length ? only : readdirSync(src).filter((f) => f.endsWith('.glb')))) {
   const doc = await io.read(join(src, file));
+  // UVs only where the runtime puts a texture (photo / tortoise on acetate parts); prune keeps the rest
+  for (const mesh of doc.getRoot().listMeshes()) {
+    for (const prim of mesh.listPrimitives()) {
+      if (!TEXTURED.has(prim.getMaterial()?.getName() ?? '')) prim.setAttribute('TEXCOORD_0', null);
+    }
+  }
   await doc.transform(
     dedup(),
-    prune({ keepExtras: true }),
+    prune({ keepExtras: true, keepAttributes: true }),  // front UVs: the runtime photo / tortoise textures need them
     reorder({ encoder: MeshoptEncoder }),
     quantize({ quantizePosition: 14, quantizeNormal: 10, quantizeTexcoord: 12 }),
     meshopt({ encoder: MeshoptEncoder, level: 'medium' }),

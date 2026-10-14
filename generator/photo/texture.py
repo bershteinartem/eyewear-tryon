@@ -50,4 +50,6 @@ def make(img, debug, res, margin_mm=3.0):
     mapx = np.tile((mx + xs_mm * ppm).astype(np.float32), (H, 1))
     mapy = np.tile((my - zs_mm * ppm).astype(np.float32)[:, None], (1, W))
     tex = cv2.remap(src, mapx, mapy, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
-    return tex, [round(float(v), 2) for v in box]
+    # the photo shows how the frame looks; the texture is a material colour (colour.py calibration)
+    import colour
+    return colour.to_material(tex, "glossy"), [round(float(v), 2) for v in box]

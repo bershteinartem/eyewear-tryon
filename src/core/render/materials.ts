@@ -304,6 +304,14 @@ export function applyLook(root: Object3D, look: Partial<FrameLook>, tier: Qualit
       case 'temple_tip':
         next = finishMaterial(look.tips ?? (look.temples?.startsWith('acetate') ? look.temples : 'acetate_black'), tier, map);
         break;
+      case 'lens_edge':
+        // semi-rimless / rimless: the polished lens edge is what outlines the lens below the bar
+        next = lensEdgeMaterial();
+        mesh.renderOrder = 11;
+        break;
+      case 'nylon':
+        next = nylonMaterial();
+        break;
       case 'pad':
         // metal frames: clear silicone pads; acetate frames: pads are part of the front
         next = old.userData?.preset === 'pad' ? padMaterial() : finishMaterial(look.front ?? fallback, tier, map, look.frontColor);
@@ -314,6 +322,20 @@ export function applyLook(root: Object3D, look: Partial<FrameLook>, tier: Qualit
     mesh.material = next;
     old.dispose();
   });
+}
+
+function lensEdgeMaterial(): MeshPhysicalMaterial {
+  const m = new MeshPhysicalMaterial({ color: '#f6f7f8', roughness: 0.3, transparent: true, opacity: 0.55, clearcoat: 1, clearcoatRoughness: 0.05, depthWrite: false });
+  m.name = 'lens_edge';
+  addGrain(m);
+  return m;
+}
+
+function nylonMaterial(): MeshPhysicalMaterial {
+  const m = new MeshPhysicalMaterial({ color: '#8a8c90', roughness: 0.35, transparent: true, opacity: 0.7, depthWrite: false });
+  m.name = 'nylon';
+  addGrain(m);
+  return m;
 }
 
 function padMaterial(): MeshPhysicalMaterial {

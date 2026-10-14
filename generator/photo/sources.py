@@ -155,7 +155,7 @@ def web_front(p, log=print, web_all=False):
     return None, reason
 
 
-def own_colour(photo_dir):
+def own_colour(photo_dir, metal=False):
     """Frame colour on the product's own (3/4) photo, for a front view borrowed from another colour or shop."""
     img = cv2.imread(os.path.join(photo_dir, "photo_0.jpg"))
     if img is None:
@@ -166,10 +166,16 @@ def own_colour(photo_dir):
         fg = foreground_mask(img).astype(bool)
     except ValueError:
         return None
-    px = img[fg].astype(float)
-    if not len(px):
+    return dark_median(img[fg], whole=metal)
+
+
+def dark_median(px, whole=False):
+    """Median colour of the darker half of frame pixels (#rrggbb), or None: edge pixels blend with the
+    white background and glints are white, both only lighten (see extract.rim_colour)."""
+    if len(px) < 50:
         return None
-    rgb = np.median(px, 0)[::-1]
+    lum = cv2.cvtColor(px.reshape(-1, 1, 3).astype(np.uint8), cv2.COLOR_BGR2LAB)[:, 0, 0]
+    rgb = np.median((px if whole else px[lum <= np.median(lum)]).astype(float), 0)[::-1]
     return "#%02x%02x%02x" % tuple(int(v) for v in rgb)
 
 

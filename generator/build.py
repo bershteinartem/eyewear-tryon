@@ -105,6 +105,9 @@ PRESETS = {
     "metal_rose": dict(base=(0.91, 0.66, 0.54), metallic=1.0, rough=0.22),
     "lens": dict(base=(1, 1, 1), rough=0.0, transmission=1.0, ior=1.6),
     "pad": dict(base=(0.95, 0.95, 0.92), rough=0.3, transmission=0.85, ior=1.42),
+    # semi-rimless / rimless: the polished lens edge and the nylon line that holds the lens
+    "lens_edge": dict(base=(0.97, 0.97, 0.97), rough=0.25, transmission=0.6, ior=1.6),
+    "nylon": dict(base=(0.55, 0.55, 0.57), rough=0.35, transmission=0.4, ior=1.5),
     "skin": dict(base=(0.72, 0.5, 0.4), rough=0.5),
 }
 
@@ -455,15 +458,48 @@ class Frame:
         return make_mesh("frame_front", world, faces, mat, uv="front")
 
     # ---- metal rims, bridges, end pieces
+    def arc(self, c, upper=True):
+        """The part of a closed lens-local contour above (or below) the semi-rimless cut, as an open
+        polyline running across the top (bottom) from one side to the other."""
+        y_cut = self.s.get("semi_cut", 0.0) * self.B
+        keep = c[:, 1] >= y_cut if upper else c[:, 1] <= y_cut
+        if keep.all() or not keep.any():
+            return c
+        start = int(np.nonzero(keep & ~np.roll(keep, 1))[0][0])  # first point of the run
+        c2, k2 = np.roll(c, -start, axis=0), np.roll(keep, -start)
+        return c2[: int(np.argmin(k2)) if not k2.all() else len(c2)]
+
+    def rim_kind(self):
+        return self.s.get("rim_type", "full")
+
     def metal_rims(self):
+        """Wire rims round the lenses; semi-rimless: only the bar over the top; rimless: none."""
         w = self.s["wire"]
+        kind = self.rim_kind()
         parts = []
+        if kind == "none":
+            return np.zeros((0, 3)), []
         for side in (1, -1):
             c = offset_contour(self.lens, w["w"] * 0.2)
+            if kind == "semi":
+                c = self.arc(c, upper=True)
             path = np.stack([side * (c[:, 0] + self.cx), np.zeros(len(c)), c[:, 1]], axis=1)
             if side < 0:
                 path = path[::-1]
-            parts.append(sweep(self.wrap(path), w["d"], w["w"], closed=True, up=(0, 1, 0), m=12, n=2.4))
+            if kind == "semi":
+                # a semi-rimless bar is deeper than a wire rim: it carries the groove for the nylon line
+                parts.append(sweep(self.wrap(path), w["d"] * 1.25, w["w"] * 1.3, closed=False, up=(0, 1, 0), m=12, n=2.4))
+            else:
+                parts.append(sweep(self.wrap(path), w["d"], w["w"], closed=True, up=(0, 1, 0), m=12, n=2.4))
+        return merge(*parts)
+
+    def nylon(self):
+        """Semi-rimless: the nylon line round the bottom of the lens edge, from bar end to bar end."""
+        parts = []
+        for side in (1, -1):
+            c = self.arc(offset_contour(self.lens, 0.15), upper=False)
+            path = np.stack([side * (c[:, 0] + self.cx), np.zeros(len(c)), c[:, 1]], axis=1)
+            parts.append(sweep(self.wrap(path), 0.5, 0.45, closed=False, up=(0, 1, 0), m=6, n=2.0))
         return merge(*parts)
 
     def arch_bridge(self, y, rise, dia=1.7, forward=-0.6):
@@ -511,7 +547,7 @@ class Frame:
         return ext, barrel, hinge
 
     # ---- lenses
-    def lens_mesh(self, side=1, thickness=1.8, rings=10):
+    def lens_mesh(self, side=1, thickness=1.8, rings=10, split_edge=False):
         R = 530.0 / self.s.get("lens_base", 4)
         c = offset_contour(self.lens, 0.5)
         r_edge = np.linalg.norm(c, axis=1)
@@ -540,15 +576,18 @@ class Frame:
         half = len(verts) // 2
         ea = 1 + (rings - 1) * m
         eb = half + 1 + (rings - 1) * m
+        edge = []
         for k in range(m):
             k2 = (k + 1) % m
-            faces.append((ea + k, ea + k2, eb + k2, eb + k))
+            edge.append((ea + k, ea + k2, eb + k2, eb + k))
         v = np.array(verts)
         v[:, 0] += self.cx
         v = self.wrap(v)
         if side < 0:
             v = mirror_x(v)
-        return v, faces
+        if split_edge:  # semi-rimless / rimless: the polished edge shows, it gets its own material
+            return v, faces, edge
+        return v, faces + edge
 
     # ---- nose pads
     def pads(self):
@@ -678,9 +717,12 @@ def build(shape, spec):
         reparent(ext_mesh, root)
         metal_geo = [barrel, (mirror_x(barrel[0]), barrel[1])]
         if cons == "browline":
-            metal_geo.append(fr.metal_rims())
+            if fr.rim_kind() == "full":  # a semi-rimless acetate brow holds its lenses on a nylon line instead
+                metal_geo.append(fr.metal_rims())
             b = spec["bridge"]
             metal_geo.append(fr.arch_bridge(b["y"], b["rise"]))
+        if spec["bridge"].get("type") == "double":
+            metal_geo.append(fr.top_bar(spec["bridge"]["top_y"]))
         metal_obj = make_mesh("front_metal", *merge(*metal_geo), mat=metal_mat)
         reparent(metal_obj, root)
     else:
@@ -695,6 +737,10 @@ def build(shape, spec):
         reparent(front, root)
         fr.outer_x = hinge[0] + 1.3
 
+    if fr.rim_kind() == "semi":
+        nylon_obj = make_mesh("nylon", *fr.nylon(), mat=material("nylon", "nylon"))
+        reparent(nylon_obj, root)
+
     pads, arms, contacts = fr.pads()
     pad_obj = make_mesh("pads", *pads, mat=pad_mat)
     reparent(pad_obj, root)
@@ -702,8 +748,16 @@ def build(shape, spec):
         arm_obj = make_mesh("pad_arms", *arms, mat=metal_mat)
         reparent(arm_obj, root)
 
+    edge_mat = material("lens_edge", "lens_edge") if fr.rim_kind() != "full" else None
     for side, tag in ((1, "L"), (-1, "R")):
-        lv, lf = fr.lens_mesh(side)
+        if edge_mat is None:
+            lv, lf = fr.lens_mesh(side)
+        else:
+            lv, lf, ef = fr.lens_mesh(side, thickness=2.0, split_edge=True)
+            used = sorted({i for f in ef for i in f})
+            remap = {o: n for n, o in enumerate(used)}
+            eo = make_mesh(f"lens_edge_{tag}", lv[used], [tuple(remap[i] for i in f) for f in ef], mat=edge_mat)
+            reparent(eo, root)
         lo = make_mesh(f"lens_{tag}", lv, lf, mat=lens_mat)
         reparent(lo, root)
 

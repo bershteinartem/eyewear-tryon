@@ -1,0 +1,2111 @@
+{
+ "_note": "hand labels from the product photos (random sample, 2026-10-14); construction: what the front is made of",
+ "frames": {
+  "8272": {
+   "construction": "metal",
+   "rim": "semi",
+   "double_bridge": false,
+   "colour": "black",
+   "material": "Комби",
+   "words": [
+    "серебро",
+    "черный"
+   ],
+   "name": "Megapolis 2138 NERO"
+  },
+  "153742": {
+   "construction": "metal",
+   "rim": "full",
+   "double_bridge": false,
+   "colour": "black",
+   "material": "Комби",
+   "words": [
+    "серебро",
+    "черный"
+   ],
+   "name": "Look LE 6517 C1"
+  },
+  "128932": {
+   "construction": "metal",
+   "rim": "semi",
+   "double_bridge": false,
+   "colour": "silver",
+   "material": "Металл",
+   "words": [
+    "серебро"
+   ],
+   "name": "Look LE 8806 C1"
+  },
+  "137667": {
+   "construction": "acetate",
+   "rim": "full",
+   "double_bridge": false,
+   "colour": "green",
+   "material": "Комби",
+   "words": [
+    "зеленый",
+    "серебро"
+   ],
+   "name": "WEST WV 335 C1"
+  },
+  "146304": {
+   "construction": "acetate",
+   "rim": "full",
+   "double_bridge": false,
+   "colour": "brown",
+   "material": "Пластик",
+   "words": [
+    "коричневый"
+   ],
+   "name": "WEST WV 302 C9"
+  },
+  "86839": {
+   "construction": "acetate",
+   "rim": "full",
+   "double_bridge": false,
+   "colour": "black",
+   "material": "Пластик",
+   "words": [
+    "прозрачный",
+    "черный"
+   ],
+   "name": "Barbie BBV010 BLK"
+  },
+  "54261": {
+   "construction": "acetate",
+   "rim": "semi",
+   "double_bridge": false,
+   "colour": "blue",
+   "material": "Пластик",
+   "words": [
+    "оранжевый",
+    "синий"
+   ],
+   "name": "NANO AIRLINE 3210150 синий/оранжевый"
+  },
+  "128830": {
+   "construction": "metal",
+   "rim": "semi",
+   "double_bridge": false,
+   "colour": "grey",
+   "material": "Комби",
+   "words": [
+    "серебро",
+    "синий"
+   ],
+   "name": "Look LE 6147 C2"
+  },
+  "31268": {
+   "construction": "metal",
+   "rim": "full",
+   "double_bridge": true,
+   "colour": "gold",
+   "material": "Комби",
+   "words": [],
+   "name": "DITA Symeta-Type 403 GLD"
+  },
+  "74601": {
+   "construction": "metal",
+   "rim": "semi",
+   "double_bridge": false,
+   "colour": "purple",
+   "material": "Комби",
+   "words": [
+    "фиолетовый"
+   ],
+   "name": "College C109 C6"
+  },
+  "69867": {
+   "construction": "metal",
+   "rim": "semi",
+   "double_bridge": false,
+   "colour": "black",
+   "material": "Комби",
+   "words": [],
+   "name": "Look (O) HB 01-01 C1"
+  },
+  "120037": {
+   "construction": "acetate",
+   "rim": "full",
+   "double_bridge": false,
+   "colour": "green",
+   "material": "Комби",
+   "words": [],
+   "name": "Megapolis 046 GREEN Polarized"
+  },
+  "7585": {
+   "construction": "acetate",
+   "rim": "full",
+   "double_bridge": false,
+   "colour": "blue",
+   "material": "Пластик",
+   "words": [],
+   "name": "Look MX01-01 C30"
+  },
+  "85907": {
+   "construction": "metal",
+   "rim": "full",
+   "double_bridge": true,
+   "colour": "black",
+   "material": "Комби",
+   "words": [],
+   "name": "Rodenstock 1397 A"
+  },
+  "153599": {
+   "construction": "acetate",
+   "rim": "full",
+   "double_bridge": false,
+   "colour": "crystal",
+   "material": "Пластик",
+   "words": [
+    "коричневый",
+    "прозрачный"
+   ],
+   "name": "Look LE 2016 C4"
+  },
+  "76251": {
+   "construction": "metal",
+   "rim": "full",
+   "double_bridge": false,
+   "colour": "black",
+   "material": "Комби",
+   "words": [],
+   "name": "Persol 1001 1151"
+  },
+  "54414": {
+   "construction": "acetate",
+   "rim": "full",
+   "double_bridge": false,
+   "colour": "blue",
+   "material": "Пластик",
+   "words": [
+    "оранжевый",
+    "синий"
+   ],
+   "name": "NANO NAO 3060346 синий/оранжевый"
+  },
+  "32087": {
+   "construction": "acetate",
+   "rim": "full",
+   "double_bridge": false,
+   "colour": "blue",
+   "material": "Пластик",
+   "words": [],
+   "name": "Disney Frozen DPAA160 C05"
+  },
+  "155998": {
+   "construction": "acetate",
+   "rim": "full",
+   "double_bridge": false,
+   "colour": "brown",
+   "material": "Пластик",
+   "words": [
+    "коричневый"
+   ],
+   "name": "WEST WV 292 C2"
+  },
+  "115335": {
+   "construction": "metal",
+   "rim": "full",
+   "double_bridge": false,
+   "colour": "black",
+   "material": "Металл",
+   "words": [
+    "черный"
+   ],
+   "name": "Megapolis 01 BLACK"
+  },
+  "34339": {
+   "construction": "acetate",
+   "rim": "full",
+   "double_bridge": false,
+   "colour": "pink",
+   "material": "Пластик",
+   "words": [
+    "розовый",
+    "фиолетовый"
+   ],
+   "name": "NANO NAO 830350 цикламеновый"
+  },
+  "114868": {
+   "construction": "metal",
+   "rim": "full",
+   "double_bridge": false,
+   "colour": "gold",
+   "material": "Комби",
+   "words": [
+    "золото",
+    "красный"
+   ],
+   "name": "Ana Hickmann AH 1524 01B"
+  },
+  "137648": {
+   "construction": "acetate",
+   "rim": "full",
+   "double_bridge": false,
+   "colour": "grey",
+   "material": "Пластик",
+   "words": [
+    "серый"
+   ],
+   "name": "WEST WV 325 C1"
+  },
+  "157419": {
+   "construction": "acetate",
+   "rim": "full",
+   "double_bridge": false,
+   "colour": "black",
+   "material": "Пластик",
+   "words": [
+    "черный"
+   ],
+   "name": "GENNY GYV 797 00"
+  },
+  "145858": {
+   "construction": "metal",
+   "rim": "full",
+   "double_bridge": true,
+   "colour": "silver",
+   "material": "Комби",
+   "words": [],
+   "name": "WEST WS 017 C1 Polarized"
+  },
+  "76236": {
+   "construction": "acetate",
+   "rim": "full",
+   "double_bridge": false,
+   "colour": "black",
+   "material": "Пластик",
+   "words": [
+    "прозрачный",
+    "черный"
+   ],
+   "name": "OAKLEY 8156 0656"
+  },
+  "86892": {
+   "construction": "acetate",
+   "rim": "full",
+   "double_bridge": false,
+   "colour": "purple",
+   "material": "Пластик",
+   "words": [
+    "фиолетовый"
+   ],
+   "name": "Barbie BBV030 VLT"
+  },
+  "137505": {
+   "construction": "acetate",
+   "rim": "full",
+   "double_bridge": false,
+   "colour": "brown",
+   "material": "Комби",
+   "words": [
+    "коричневый",
+    "серебро"
+   ],
+   "name": "WEST WV 250 C3"
+  },
+  "88327": {
+   "construction": "acetate",
+   "rim": "full",
+   "double_bridge": false,
+   "colour": "purple",
+   "material": "Пластик",
+   "words": [
+    "фиолетовый"
+   ],
+   "name": "NANO BASICS NB 020146 фиолетовый/сиреневый"
+  },
+  "93511": {
+   "construction": "acetate",
+   "rim": "full",
+   "double_bridge": false,
+   "colour": "black",
+   "material": "Пластик",
+   "words": [],
+   "name": "Juicy Couture JU 215 807"
+  },
+  "142924": {
+   "construction": "acetate",
+   "rim": "full",
+   "double_bridge": false,
+   "colour": "green",
+   "material": "Пластик",
+   "words": [],
+   "name": "Megapolis 011 GREY Polarized"
+  },
+  "12261": {
+   "construction": "acetate",
+   "rim": "full",
+   "double_bridge": false,
+   "colour": "black",
+   "material": "Пластик",
+   "words": [],
+   "name": "Star Wars SWAA017 C07"
+  },
+  "30378": {
+   "construction": "acetate",
+   "rim": "full",
+   "double_bridge": false,
+   "colour": "black",
+   "material": "Пластик",
+   "words": [
+    "черный"
+   ],
+   "name": "PRADA PR 12W 1AB-101"
+  },
+  "149211": {
+   "construction": "acetate",
+   "rim": "full",
+   "double_bridge": false,
+   "colour": "blue",
+   "material": "Пластик",
+   "words": [
+    "голубой",
+    "синий"
+   ],
+   "name": "Fisher Price FPCL006 NAVY"
+  },
+  "153906": {
+   "construction": "acetate",
+   "rim": "full",
+   "double_bridge": false,
+   "colour": "green",
+   "material": "Комби",
+   "words": [
+    "зеленый",
+    "серебро"
+   ],
+   "name": "Look MS 8401 C4"
+  },
+  "85232": {
+   "construction": "acetate",
+   "rim": "full",
+   "double_bridge": false,
+   "colour": "black",
+   "material": "Комби",
+   "words": [],
+   "name": "LOOL HELICA BK"
+  },
+  "122320": {
+   "construction": "metal",
+   "rim": "full",
+   "double_bridge": false,
+   "colour": "gold",
+   "material": "Металл",
+   "words": [
+    "золото"
+   ],
+   "name": "Hickmann HI 1164 05A"
+  },
+  "116183": {
+   "construction": "acetate",
+   "rim": "full",
+   "double_bridge": false,
+   "colour": "blue",
+   "material": "Пластик",
+   "words": [
+    "синий"
+   ],
+   "name": "HOT WHEELS HWBB004 blue"
+  },
+  "8356": {
+   "construction": "metal",
+   "rim": "full",
+   "double_bridge": false,
+   "colour": "gold",
+   "material": "Металл",
+   "words": [
+    "серебро"
+   ],
+   "name": "Megapolis 987 GUN"
+  },
+  "128314": {
+   "construction": "metal",
+   "rim": "full",
+   "double_bridge": false,
+   "colour": "blue",
+   "material": "Комби",
+   "words": [
+    "синий"
+   ],
+   "name": "LOOK It 4960 W5"
+  },
+  "131799": {
+   "construction": "acetate",
+   "rim": "full",
+   "double_bridge": false,
+   "colour": "red",
+   "material": "Пластик",
+   "words": [
+    "зеленый",
+    "розовый",
+    "фиолетовый"
+   ],
+   "name": "NANO NAO 3070148 фуксия/зеленый"
+  },
+  "138807": {
+   "construction": "acetate",
+   "rim": "semi",
+   "double_bridge": false,
+   "colour": "black",
+   "material": "Пластик",
+   "words": [
+    "голубой",
+    "зеленый",
+    "черный"
+   ],
+   "name": "NANO AIRLINE 3190446 черный/бирюзовый"
+  },
+  "143088": {
+   "construction": "acetate",
+   "rim": "full",
+   "double_bridge": false,
+   "colour": "tortoise",
+   "material": "Пластик",
+   "words": [],
+   "name": "Megapolis 875 DEMI Polarized"
+  },
+  "121393": {
+   "construction": "acetate",
+   "rim": "full",
+   "double_bridge": false,
+   "colour": "black",
+   "material": "Пластик",
+   "words": [
+    "фиолетовый",
+    "черный"
+   ],
+   "name": "PRADA PR A09Y 16K-101"
+  },
+  "78769": {
+   "construction": "acetate",
+   "rim": "full",
+   "double_bridge": false,
+   "colour": "black",
+   "material": "Пластик",
+   "words": [
+    "черный"
+   ],
+   "name": "Furla FU497 0700"
+  },
+  "116193": {
+   "construction": "acetate",
+   "rim": "full",
+   "double_bridge": false,
+   "colour": "blue",
+   "material": "Пластик",
+   "words": [
+    "голубой"
+   ],
+   "name": "HOT WHEELS HWV105 sky"
+  },
+  "70127": {
+   "construction": "metal",
+   "rim": "full",
+   "double_bridge": false,
+   "colour": "gold",
+   "material": "Металл",
+   "words": [],
+   "name": "Look (O) XC 62118 C3"
+  },
+  "81918": {
+   "construction": "acetate",
+   "rim": "full",
+   "double_bridge": false,
+   "colour": "blue",
+   "material": "Пластик",
+   "words": [
+    "синий"
+   ],
+   "name": "NANO NAO 3030152 синий"
+  },
+  "89340": {
+   "construction": "metal",
+   "rim": "full",
+   "double_bridge": false,
+   "colour": "black",
+   "material": "Металл",
+   "words": [
+    "оранжевый",
+    "синий"
+   ],
+   "name": "New York Yankees NYMM111 C01"
+  },
+  "119794": {
+   "construction": "acetate",
+   "rim": "full",
+   "double_bridge": false,
+   "colour": "blue",
+   "material": "Пластик",
+   "words": [
+    "синий"
+   ],
+   "name": "NANO NAO 3150152 синий"
+  },
+  "46391": {
+   "construction": "acetate",
+   "rim": "full",
+   "double_bridge": false,
+   "colour": "blue",
+   "material": "Пластик",
+   "words": [],
+   "name": "Demetz GYGES542753 синий/черный"
+  },
+  "66303": {
+   "construction": "metal",
+   "rim": "semi",
+   "double_bridge": false,
+   "colour": "black",
+   "material": "Металл",
+   "words": [
+    "черный"
+   ],
+   "name": "Jaguar 33830 6100"
+  },
+  "12096": {
+   "construction": "acetate",
+   "rim": "full",
+   "double_bridge": false,
+   "colour": "purple",
+   "material": "Пластик",
+   "words": [],
+   "name": "Hello Kitty HKAA043 C08"
+  },
+  "125774": {
+   "construction": "metal",
+   "rim": "full",
+   "double_bridge": false,
+   "colour": "pink",
+   "material": "Металл",
+   "words": [
+    "золото",
+    "розовый"
+   ],
+   "name": "Moschino MOL596 EYR"
+  },
+  "38008": {
+   "construction": "metal",
+   "rim": "full",
+   "double_bridge": false,
+   "colour": "gold",
+   "material": "Металл",
+   "words": [],
+   "name": "BVLGARI BV 6160 2014/3"
+  },
+  "62617": {
+   "construction": "metal",
+   "rim": "full",
+   "double_bridge": false,
+   "colour": "silver",
+   "material": "Металл",
+   "words": [
+    "золото",
+    "красный"
+   ],
+   "name": "Carolina Herrera 186 E59"
+  },
+  "121395": {
+   "construction": "acetate",
+   "rim": "full",
+   "double_bridge": false,
+   "colour": "black",
+   "material": "Пластик",
+   "words": [
+    "черный"
+   ],
+   "name": "PRADA PR A10 12P-101"
+  },
+  "116205": {
+   "construction": "acetate",
+   "rim": "full",
+   "double_bridge": false,
+   "colour": "black",
+   "material": "Пластик",
+   "words": [
+    "серый",
+    "черный"
+   ],
+   "name": "HOT WHEELS HWV108 blk"
+  },
+  "11094": {
+   "construction": "acetate",
+   "rim": "full",
+   "double_bridge": false,
+   "colour": "blue",
+   "material": "Пластик",
+   "words": [
+    "голубой",
+    "синий"
+   ],
+   "name": "Fisher Price FPV/39 581"
+  },
+  "58139": {
+   "construction": "acetate",
+   "rim": "full",
+   "double_bridge": false,
+   "colour": "blue",
+   "material": "Комби",
+   "words": [],
+   "name": "Tod s TO 5159 092"
+  },
+  "11982": {
+   "construction": "acetate",
+   "rim": "full",
+   "double_bridge": false,
+   "colour": "black",
+   "material": "Пластик",
+   "words": [],
+   "name": "Disney Cars DCAM021 C01"
+  },
+  "121884": {
+   "construction": "metal",
+   "rim": "full",
+   "double_bridge": false,
+   "colour": "black",
+   "material": "Металл",
+   "words": [
+    "черный"
+   ],
+   "name": "Ray-Ban RB 6490D 2509"
+  },
+  "149239": {
+   "construction": "acetate",
+   "rim": "full",
+   "double_bridge": false,
+   "colour": "grey",
+   "material": "Пластик",
+   "words": [
+    "серый",
+    "синий"
+   ],
+   "name": "Fisher Price FPSP004 GRY"
+  },
+  "92088": {
+   "construction": "acetate",
+   "rim": "full",
+   "double_bridge": false,
+   "colour": "black",
+   "material": "Комби",
+   "words": [],
+   "name": "Blumarine BM 179 0700"
+  },
+  "68270": {
+   "construction": "metal",
+   "rim": "semi",
+   "double_bridge": false,
+   "colour": "grey",
+   "material": "Комби",
+   "words": [],
+   "name": "Prodesign 6151 1421"
+  },
+  "116226": {
+   "construction": "acetate",
+   "rim": "full",
+   "double_bridge": false,
+   "colour": "blue",
+   "material": "Пластик",
+   "words": [
+    "красный",
+    "синий"
+   ],
+   "name": "HOT WHEELS HWV118 blue"
+  },
+  "109604": {
+   "construction": "acetate",
+   "rim": "full",
+   "double_bridge": false,
+   "colour": "black",
+   "material": "Пластик",
+   "words": [],
+   "name": "Mario Rossi MR 14-144 18P"
+  },
+  "76224": {
+   "construction": "acetate",
+   "rim": "full",
+   "double_bridge": false,
+   "colour": "black",
+   "material": "Пластик",
+   "words": [
+    "синий",
+    "черный"
+   ],
+   "name": "OAKLEY 8037 0154"
+  },
+  "39695": {
+   "construction": "metal",
+   "rim": "full",
+   "double_bridge": false,
+   "colour": "gold",
+   "material": "Металл",
+   "words": [
+    "золото",
+    "фиолетовый"
+   ],
+   "name": "Megapolis 2059 VIOLET"
+  },
+  "128926": {
+   "construction": "metal",
+   "rim": "full",
+   "double_bridge": false,
+   "colour": "gold",
+   "material": "Комби",
+   "words": [
+    "золото",
+    "серый"
+   ],
+   "name": "Look LE 6453 C4"
+  },
+  "158851": {
+   "construction": "metal",
+   "rim": "full",
+   "double_bridge": false,
+   "colour": "black",
+   "material": "Металл",
+   "words": [
+    "красный",
+    "черный"
+   ],
+   "name": "M Morel CYAN 5 NR16"
+  },
+  "73292": {
+   "construction": "metal",
+   "rim": "none",
+   "double_bridge": false,
+   "colour": "silver",
+   "material": "Металл",
+   "words": [
+    "серебро"
+   ],
+   "name": "NIK NK 3337 SPL"
+  },
+  "10926": {
+   "construction": "metal",
+   "rim": "semi",
+   "double_bridge": false,
+   "colour": "black",
+   "material": "Комби",
+   "words": [],
+   "name": "Transformers 035 215"
+  },
+  "145922": {
+   "construction": "acetate",
+   "rim": "full",
+   "double_bridge": false,
+   "colour": "purple",
+   "material": "Пластик",
+   "words": [
+    "голубой",
+    "фиолетовый"
+   ],
+   "name": "AMARCORD AM 244 C1"
+  },
+  "157266": {
+   "construction": "metal",
+   "rim": "full",
+   "double_bridge": false,
+   "colour": "grey",
+   "material": "Комби",
+   "words": [
+    "серебро",
+    "черный"
+   ],
+   "name": "Ballet 24500 C1"
+  },
+  "29547": {
+   "construction": "metal",
+   "rim": "full",
+   "double_bridge": false,
+   "colour": "brown",
+   "material": "Металл",
+   "words": [],
+   "name": "Mirella Mori 3091 01"
+  },
+  "80239": {
+   "construction": "metal",
+   "rim": "full",
+   "double_bridge": false,
+   "colour": "black",
+   "material": "Металл",
+   "words": [
+    "золото",
+    "коричневый"
+   ],
+   "name": "Lina Latini 63072 C4.1"
+  },
+  "122453": {
+   "construction": "metal",
+   "rim": "full",
+   "double_bridge": false,
+   "colour": "black",
+   "material": "Металл",
+   "words": [
+    "золото",
+    "черный"
+   ],
+   "name": "Hickmann HIY 1021T 09A"
+  },
+  "89808": {
+   "construction": "acetate",
+   "rim": "full",
+   "double_bridge": false,
+   "colour": "tortoise",
+   "material": "Пластик",
+   "words": [
+    "коричневый"
+   ],
+   "name": "WEST WV 141 C3"
+  },
+  "89789": {
+   "construction": "acetate",
+   "rim": "full",
+   "double_bridge": false,
+   "colour": "purple",
+   "material": "Комби",
+   "words": [
+    "серебро",
+    "фиолетовый"
+   ],
+   "name": "WEST WV 119 C2"
+  },
+  "137523": {
+   "construction": "acetate",
+   "rim": "full",
+   "double_bridge": false,
+   "colour": "black",
+   "material": "Пластик",
+   "words": [
+    "черный"
+   ],
+   "name": "WEST WV 260 C1"
+  },
+  "146326": {
+   "construction": "acetate",
+   "rim": "full",
+   "double_bridge": false,
+   "colour": "grey",
+   "material": "Комби",
+   "words": [
+    "коричневый",
+    "серый"
+   ],
+   "name": "WEST WV 316 C2"
+  },
+  "156584": {
+   "construction": "metal",
+   "rim": "semi",
+   "double_bridge": false,
+   "colour": "blue",
+   "material": "Комби",
+   "words": [
+    "синий"
+   ],
+   "name": "Roy Robson 10100 001"
+  },
+  "58225": {
+   "construction": "acetate",
+   "rim": "full",
+   "double_bridge": false,
+   "colour": "green",
+   "material": "Пластик",
+   "words": [
+    "зеленый"
+   ],
+   "name": "MARC JACOBS Marc 114 OI7"
+  },
+  "157199": {
+   "construction": "metal",
+   "rim": "full",
+   "double_bridge": false,
+   "colour": "silver",
+   "material": "Комби",
+   "words": [
+    "серебро",
+    "черный"
+   ],
+   "name": "Ballet 17106 003"
+  },
+  "154220": {
+   "construction": "acetate",
+   "rim": "full",
+   "double_bridge": false,
+   "colour": "black",
+   "material": "Пластик",
+   "words": [],
+   "name": "LOOK AT1109 C1"
+  },
+  "115158": {
+   "construction": "metal",
+   "rim": "full",
+   "double_bridge": false,
+   "colour": "green",
+   "material": "Комби",
+   "words": [
+    "голубой",
+    "зеленый",
+    "золото"
+   ],
+   "name": "Etnia Barcelona DIAMOND PTGD"
+  },
+  "122870": {
+   "construction": "metal",
+   "rim": "full",
+   "double_bridge": false,
+   "colour": "black",
+   "material": "Комби",
+   "words": [
+    "красный",
+    "черный"
+   ],
+   "name": "College C140 C4"
+  },
+  "74564": {
+   "construction": "metal",
+   "rim": "semi",
+   "double_bridge": false,
+   "colour": "purple",
+   "material": "Металл",
+   "words": [
+    "голубой",
+    "фиолетовый"
+   ],
+   "name": "College C022 C3"
+  },
+  "63265": {
+   "construction": "acetate",
+   "rim": "full",
+   "double_bridge": false,
+   "colour": "blue",
+   "material": "Пластик",
+   "words": [
+    "синий"
+   ],
+   "name": "Fisher Price FPV/38 BLUE"
+  },
+  "9236": {
+   "construction": "acetate",
+   "rim": "full",
+   "double_bridge": false,
+   "colour": "black",
+   "material": "Комби",
+   "words": [],
+   "name": "NOS S 521 nero"
+  },
+  "61109": {
+   "construction": "metal",
+   "rim": "semi",
+   "double_bridge": false,
+   "colour": "grey",
+   "material": "Металл",
+   "words": [
+    "серебро"
+   ],
+   "name": "Jaguar 33612 6500"
+  },
+  "138316": {
+   "construction": "acetate",
+   "rim": "full",
+   "double_bridge": false,
+   "colour": "pink",
+   "material": "Пластик",
+   "words": [
+    "прозрачный",
+    "розовый"
+   ],
+   "name": "College C161 C4"
+  },
+  "124308": {
+   "construction": "acetate",
+   "rim": "full",
+   "double_bridge": true,
+   "colour": "tortoise",
+   "material": "Пластик",
+   "words": [],
+   "name": "Chopard CH311 722 Polarized"
+  },
+  "7739": {
+   "construction": "metal",
+   "rim": "semi",
+   "double_bridge": false,
+   "colour": "gold",
+   "material": "Металл",
+   "words": [
+    "золото",
+    "коричневый"
+   ],
+   "name": "Chopard A79 08FC"
+  },
+  "125673": {
+   "construction": "metal",
+   "rim": "full",
+   "double_bridge": false,
+   "colour": "gold",
+   "material": "Комби",
+   "words": [
+    "золото",
+    "черный"
+   ],
+   "name": "Eyepetizer Tomber C 4"
+  },
+  "37250": {
+   "construction": "metal",
+   "rim": "full",
+   "double_bridge": false,
+   "colour": "red",
+   "material": "Металл",
+   "words": [
+    "серебро",
+    "синий"
+   ],
+   "name": "Pepe Jeans PJ 1326 C3"
+  },
+  "86006": {
+   "construction": "metal",
+   "rim": "semi",
+   "double_bridge": false,
+   "colour": "silver",
+   "material": "Металл",
+   "words": [],
+   "name": "Tous TO370 579X"
+  },
+  "12128": {
+   "construction": "acetate",
+   "rim": "full",
+   "double_bridge": false,
+   "colour": "red",
+   "material": "Пластик",
+   "words": [],
+   "name": "Lulu Castagnette LEAA053 C11"
+  },
+  "94607": {
+   "construction": "metal",
+   "rim": "full",
+   "double_bridge": false,
+   "colour": "gold",
+   "material": "Металл",
+   "words": [],
+   "name": "Police 01M 300"
+  },
+  "81270": {
+   "construction": "metal",
+   "rim": "full",
+   "double_bridge": false,
+   "colour": "gold",
+   "material": "Комби",
+   "words": [
+    "серебро",
+    "черный"
+   ],
+   "name": "Megapolis 15 NERO"
+  },
+  "29538": {
+   "construction": "metal",
+   "rim": "semi",
+   "double_bridge": false,
+   "colour": "gold",
+   "material": "Металл",
+   "words": [],
+   "name": "Mirella Mori 1841 02"
+  },
+  "94645": {
+   "construction": "acetate",
+   "rim": "full",
+   "double_bridge": false,
+   "colour": "tortoise",
+   "material": "Пластик",
+   "words": [],
+   "name": "Rodenstock R 5306 B"
+  },
+  "128944": {
+   "construction": "metal",
+   "rim": "full",
+   "double_bridge": false,
+   "colour": "black",
+   "material": "Металл",
+   "words": [
+    "серебро",
+    "черный"
+   ],
+   "name": "Look LE 8823 C1"
+  },
+  "124363": {
+   "construction": "metal",
+   "rim": "semi",
+   "double_bridge": false,
+   "colour": "black",
+   "material": "Металл",
+   "words": [],
+   "name": "BVLGARI BV 6179 278/8G"
+  },
+  "127137": {
+   "construction": "acetate",
+   "rim": "full",
+   "double_bridge": false,
+   "colour": "tortoise",
+   "material": "Пластик",
+   "words": [
+    "коричневый"
+   ],
+   "name": "Agent Provocateur Ronnda SHELL"
+  },
+  "144656": {
+   "construction": "acetate",
+   "rim": "full",
+   "double_bridge": false,
+   "colour": "red",
+   "material": "Пластик",
+   "words": [
+    "красный"
+   ],
+   "name": "Etnia Barcelona CHROMA 6 RD"
+  },
+  "157259": {
+   "construction": "metal",
+   "rim": "full",
+   "double_bridge": false,
+   "colour": "gold",
+   "material": "Комби",
+   "words": [
+    "золото",
+    "коричневый",
+    "розовый"
+   ],
+   "name": "Ballet 24488 C3"
+  },
+  "26090": {
+   "construction": "metal",
+   "rim": "semi",
+   "double_bridge": false,
+   "colour": "silver",
+   "material": "Металл",
+   "words": [],
+   "name": "Prodesign 5163 6721"
+  },
+  "132157": {
+   "construction": "metal",
+   "rim": "full",
+   "double_bridge": false,
+   "colour": "grey",
+   "material": "Металл",
+   "words": [
+    "голубой",
+    "зеленый",
+    "серебро"
+   ],
+   "name": "Ballet iJunior 29651 C3.9"
+  },
+  "69870": {
+   "construction": "metal",
+   "rim": "semi",
+   "double_bridge": false,
+   "colour": "black",
+   "material": "Комби",
+   "words": [],
+   "name": "Look (O) HB 01-01 C1A"
+  },
+  "138414": {
+   "construction": "metal",
+   "rim": "full",
+   "double_bridge": false,
+   "colour": "black",
+   "material": "Комби",
+   "words": [
+    "красный",
+    "черный"
+   ],
+   "name": "College C184 C1"
+  },
+  "141617": {
+   "construction": "acetate",
+   "rim": "full",
+   "double_bridge": false,
+   "colour": "tortoise",
+   "material": "Пластик",
+   "words": [
+    "коричневый"
+   ],
+   "name": "PRADA PR A20 17N-101"
+  },
+  "137231": {
+   "construction": "acetate",
+   "rim": "full",
+   "double_bridge": false,
+   "colour": "crystal",
+   "material": "Пластик",
+   "words": [
+    "прозрачный",
+    "синий"
+   ],
+   "name": "Costantini Extra 25035 460"
+  },
+  "109628": {
+   "construction": "acetate",
+   "rim": "full",
+   "double_bridge": false,
+   "colour": "green",
+   "material": "Пластик",
+   "words": [],
+   "name": "Mario Rossi MR 14-159 20P"
+  },
+  "137718": {
+   "construction": "acetate",
+   "rim": "full",
+   "double_bridge": false,
+   "colour": "black",
+   "material": "Пластик",
+   "words": [
+    "черный"
+   ],
+   "name": "WEST WV 351 C1"
+  },
+  "149222": {
+   "construction": "acetate",
+   "rim": "full",
+   "double_bridge": false,
+   "colour": "black",
+   "material": "Пластик",
+   "words": [
+    "коричневый",
+    "синий"
+   ],
+   "name": "Fisher Price FPCL007 BRN"
+  },
+  "134747": {
+   "construction": "metal",
+   "rim": "full",
+   "double_bridge": false,
+   "colour": "gold",
+   "material": "Комби",
+   "words": [
+    "золото",
+    "коричневый"
+   ],
+   "name": "Megapolis 1342 GOLD"
+  },
+  "117445": {
+   "construction": "acetate",
+   "rim": "full",
+   "double_bridge": false,
+   "colour": "blue",
+   "material": "Пластик",
+   "words": [
+    "оранжевый",
+    "синий"
+   ],
+   "name": "Fisher Price FPVN009 BLUE"
+  },
+  "47359": {
+   "construction": "metal",
+   "rim": "full",
+   "double_bridge": false,
+   "colour": "gold",
+   "material": "Металл",
+   "words": [
+    "золото",
+    "коричневый"
+   ],
+   "name": "NIK NK 907 33"
+  },
+  "132179": {
+   "construction": "acetate",
+   "rim": "full",
+   "double_bridge": false,
+   "colour": "pink",
+   "material": "Пластик",
+   "words": [
+    "красный",
+    "черный"
+   ],
+   "name": "Ballet 16039 C8"
+  },
+  "86880": {
+   "construction": "acetate",
+   "rim": "full",
+   "double_bridge": false,
+   "colour": "purple",
+   "material": "Пластик",
+   "words": [
+    "синий",
+    "фиолетовый"
+   ],
+   "name": "Barbie BBV027 PRP"
+  },
+  "78436": {
+   "construction": "acetate",
+   "rim": "full",
+   "double_bridge": false,
+   "colour": "blue",
+   "material": "Пластик",
+   "words": [
+    "голубой",
+    "красный"
+   ],
+   "name": "Fisher Price FPVN004 SKY"
+  },
+  "115605": {
+   "construction": "metal",
+   "rim": "full",
+   "double_bridge": false,
+   "colour": "gold",
+   "material": "Металл",
+   "words": [
+    "бордовый",
+    "золото"
+   ],
+   "name": "Megapolis 910 bordo"
+  },
+  "94964": {
+   "construction": "metal",
+   "rim": "full",
+   "double_bridge": false,
+   "colour": "red",
+   "material": "Металл",
+   "words": [
+    "розовый",
+    "фиолетовый"
+   ],
+   "name": "Tommy Hilfiger TJ 0022 GMY"
+  },
+  "156535": {
+   "construction": "acetate",
+   "rim": "full",
+   "double_bridge": false,
+   "colour": "blue",
+   "material": "Пластик",
+   "words": [
+    "синий"
+   ],
+   "name": "Chevron CHB 136 C2"
+  },
+  "124360": {
+   "construction": "metal",
+   "rim": "semi",
+   "double_bridge": false,
+   "colour": "gold",
+   "material": "Металл",
+   "words": [],
+   "name": "BVLGARI BV 6179 278/13"
+  },
+  "128456": {
+   "construction": "acetate",
+   "rim": "full",
+   "double_bridge": false,
+   "colour": "tortoise",
+   "material": "Пластик",
+   "words": [],
+   "name": "LOOK 4656 C4S"
+  },
+  "128307": {
+   "construction": "acetate",
+   "rim": "full",
+   "double_bridge": false,
+   "colour": "brown",
+   "material": "Комби",
+   "words": [
+    "красный",
+    "черный"
+   ],
+   "name": "LOOK It 4960 W2"
+  },
+  "153706": {
+   "construction": "metal",
+   "rim": "semi",
+   "double_bridge": false,
+   "colour": "silver",
+   "material": "Комби",
+   "words": [
+    "серебро",
+    "серый"
+   ],
+   "name": "Look LE 6481 C2"
+  },
+  "40863": {
+   "construction": "metal",
+   "rim": "full",
+   "double_bridge": false,
+   "colour": "gold",
+   "material": "Металл",
+   "words": [
+    "золото",
+    "красный"
+   ],
+   "name": "Furla FU443 0357"
+  },
+  "86275": {
+   "construction": "metal",
+   "rim": "semi",
+   "double_bridge": false,
+   "colour": "purple",
+   "material": "Металл",
+   "words": [
+    "черный"
+   ],
+   "name": "Look M 22903 C3"
+  },
+  "146564": {
+   "construction": "acetate",
+   "rim": "full",
+   "double_bridge": false,
+   "colour": "crystal",
+   "material": "Пластик",
+   "words": [
+    "золото",
+    "прозрачный"
+   ],
+   "name": "WEST WV 415 C4"
+  },
+  "128725": {
+   "construction": "acetate",
+   "rim": "full",
+   "double_bridge": false,
+   "colour": "black",
+   "material": "Пластик",
+   "words": [
+    "белый",
+    "черный"
+   ],
+   "name": "Look FG 04-08 C01G"
+  },
+  "9918": {
+   "construction": "acetate",
+   "rim": "full",
+   "double_bridge": false,
+   "colour": "tortoise",
+   "material": "Пластик",
+   "words": [],
+   "name": "Swarovski SW 4106 056"
+  },
+  "151784": {
+   "construction": "metal",
+   "rim": "full",
+   "double_bridge": false,
+   "colour": "gold",
+   "material": "Металл",
+   "words": [
+    "золото"
+   ],
+   "name": "Gotti ASTRY GLS"
+  },
+  "153585": {
+   "construction": "acetate",
+   "rim": "full",
+   "double_bridge": false,
+   "colour": "pink",
+   "material": "Пластик",
+   "words": [
+    "розовый"
+   ],
+   "name": "Look LE 2008 C4"
+  },
+  "146534": {
+   "construction": "acetate",
+   "rim": "full",
+   "double_bridge": false,
+   "colour": "brown",
+   "material": "Пластик",
+   "words": [
+    "голубой",
+    "коричневый"
+   ],
+   "name": "WEST WV 411 C3"
+  },
+  "123618": {
+   "construction": "metal",
+   "rim": "full",
+   "double_bridge": false,
+   "colour": "gold",
+   "material": "Металл",
+   "words": [
+    "золото"
+   ],
+   "name": "Alessandro Bruno 1180 04G"
+  },
+  "128608": {
+   "construction": "metal",
+   "rim": "full",
+   "double_bridge": false,
+   "colour": "black",
+   "material": "Комби",
+   "words": [
+    "коричневый",
+    "черный"
+   ],
+   "name": "Look 94305-B C1"
+  },
+  "95091": {
+   "construction": "acetate",
+   "rim": "full",
+   "double_bridge": false,
+   "colour": "blue",
+   "material": "Пластик",
+   "words": [],
+   "name": "Polaroid PLD D 356 PJP"
+  },
+  "140065": {
+   "construction": "acetate",
+   "rim": "full",
+   "double_bridge": false,
+   "colour": "brown",
+   "material": "Пластик",
+   "words": [
+    "зеленый",
+    "черный"
+   ],
+   "name": "New York Yankees NYAA138 C01"
+  },
+  "61720": {
+   "construction": "acetate",
+   "rim": "full",
+   "double_bridge": false,
+   "colour": "blue",
+   "material": "Пластик",
+   "words": [
+    "серый"
+   ],
+   "name": "Look 1661 C3"
+  },
+  "141624": {
+   "construction": "metal",
+   "rim": "full",
+   "double_bridge": false,
+   "colour": "silver",
+   "material": "Комби",
+   "words": [
+    "серебро",
+    "черный"
+   ],
+   "name": "PRADA PR A55 1BC-1O1"
+  },
+  "121408": {
+   "construction": "acetate",
+   "rim": "full",
+   "double_bridge": false,
+   "colour": "black",
+   "material": "Пластик",
+   "words": [
+    "черный"
+   ],
+   "name": "PRADA PR A18V 16K-101"
+  },
+  "55260": {
+   "construction": "acetate",
+   "rim": "full",
+   "double_bridge": false,
+   "colour": "blue",
+   "material": "Пластик",
+   "words": [
+    "оранжевый",
+    "синий"
+   ],
+   "name": "Fisher Price FPVN017 PTL"
+  },
+  "140341": {
+   "construction": "metal",
+   "rim": "full",
+   "double_bridge": false,
+   "colour": "grey",
+   "material": "Металл",
+   "words": [
+    "красный",
+    "серебро"
+   ],
+   "name": "Ballet 42932 C1"
+  },
+  "158756": {
+   "construction": "metal",
+   "rim": "full",
+   "double_bridge": false,
+   "colour": "black",
+   "material": "Комби",
+   "words": [
+    "золото",
+    "черный"
+   ],
+   "name": "M Morel AMETHYSTE 3 NP09"
+  },
+  "132503": {
+   "construction": "metal",
+   "rim": "none",
+   "double_bridge": false,
+   "colour": "gold",
+   "material": "Металл",
+   "words": [
+    "золото"
+   ],
+   "name": "Silhouette 5599 3530"
+  },
+  "86287": {
+   "construction": "metal",
+   "rim": "full",
+   "double_bridge": false,
+   "colour": "black",
+   "material": "Металл",
+   "words": [
+    "желтый",
+    "черный"
+   ],
+   "name": "Look M 22909 C2"
+  },
+  "147245": {
+   "construction": "metal",
+   "rim": "full",
+   "double_bridge": false,
+   "colour": "grey",
+   "material": "Комби",
+   "words": [
+    "черный"
+   ],
+   "name": "Ballet 38340 C8.3"
+  },
+  "110399": {
+   "construction": "metal",
+   "rim": "full",
+   "double_bridge": false,
+   "colour": "blue",
+   "material": "Металл",
+   "words": [
+    "голубой",
+    "зеленый",
+    "серебро"
+   ],
+   "name": "NANO METAL 180145 бирюзовый/серебро"
+  },
+  "113333": {
+   "construction": "acetate",
+   "rim": "full",
+   "double_bridge": false,
+   "colour": "tortoise",
+   "material": "Комби",
+   "words": [],
+   "name": "Blancia 1264 C2"
+  },
+  "125039": {
+   "construction": "metal",
+   "rim": "full",
+   "double_bridge": false,
+   "colour": "gold",
+   "material": "Металл",
+   "words": [
+    "золото",
+    "красный"
+   ],
+   "name": "GUESS GU 2903 033"
+  },
+  "116167": {
+   "construction": "acetate",
+   "rim": "full",
+   "double_bridge": false,
+   "colour": "black",
+   "material": "Пластик",
+   "words": [
+    "голубой",
+    "зеленый",
+    "черный"
+   ],
+   "name": "HOT WHEELS HWBB002 blk"
+  },
+  "124529": {
+   "construction": "metal",
+   "rim": "full",
+   "double_bridge": false,
+   "colour": "black",
+   "material": "Комби",
+   "words": [],
+   "name": "Tom Ford TF 1006 01A"
+  },
+  "86191": {
+   "construction": "acetate",
+   "rim": "full",
+   "double_bridge": false,
+   "colour": "purple",
+   "material": "Пластик",
+   "words": [
+    "фиолетовый"
+   ],
+   "name": "Look A 22905 C4"
+  },
+  "11150": {
+   "construction": "acetate",
+   "rim": "full",
+   "double_bridge": false,
+   "colour": "purple",
+   "material": "Пластик",
+   "words": [
+    "фиолетовый"
+   ],
+   "name": "Fisher Price FPV/57 VLT"
+  },
+  "107581": {
+   "construction": "metal",
+   "rim": "full",
+   "double_bridge": false,
+   "colour": "gold",
+   "material": "Металл",
+   "words": [
+    "золото",
+    "черный"
+   ],
+   "name": "Furla FU501 02AM"
+  },
+  "91014": {
+   "construction": "acetate",
+   "rim": "full",
+   "double_bridge": false,
+   "colour": "brown",
+   "material": "Пластик",
+   "words": [],
+   "name": "Calvin Klein CK19540 240"
+  },
+  "153905": {
+   "construction": "acetate",
+   "rim": "full",
+   "double_bridge": false,
+   "colour": "black",
+   "material": "Комби",
+   "words": [
+    "золото",
+    "черный"
+   ],
+   "name": "Look MS 8401 C1"
+  },
+  "146154": {
+   "construction": "acetate",
+   "rim": "full",
+   "double_bridge": false,
+   "colour": "tortoise",
+   "material": "Комби",
+   "words": [
+    "коричневый",
+    "серебро"
+   ],
+   "name": "WEST WV 199 C5"
+  },
+  "133488": {
+   "construction": "acetate",
+   "rim": "full",
+   "double_bridge": false,
+   "colour": "red",
+   "material": "Пластик",
+   "words": [
+    "красный"
+   ],
+   "name": "Chanel CH3393 1759"
+  },
+  "40636": {
+   "construction": "acetate",
+   "rim": "full",
+   "double_bridge": false,
+   "colour": "tortoise",
+   "material": "Пластик",
+   "words": [
+    "белый",
+    "коричневый"
+   ],
+   "name": "Carolina Herrera 877V 743Y"
+  },
+  "137531": {
+   "construction": "acetate",
+   "rim": "full",
+   "double_bridge": false,
+   "colour": "black",
+   "material": "Комби",
+   "words": [
+    "серебро",
+    "черный"
+   ],
+   "name": "WEST WV 263 C1"
+  },
+  "111625": {
+   "construction": "acetate",
+   "rim": "full",
+   "double_bridge": false,
+   "colour": "black",
+   "material": "Пластик",
+   "words": [],
+   "name": "Seventh Street 015 807"
+  },
+  "148410": {
+   "construction": "metal",
+   "rim": "full",
+   "double_bridge": false,
+   "colour": "gold",
+   "material": "Комби",
+   "words": [
+    "золото",
+    "черный"
+   ],
+   "name": "Longines LG 5026 028"
+  },
+  "115835": {
+   "construction": "metal",
+   "rim": "full",
+   "double_bridge": false,
+   "colour": "red",
+   "material": "Металл",
+   "words": [],
+   "name": "Lulu Castagnette LFMM148 C74"
+  },
+  "95317": {
+   "construction": "metal",
+   "rim": "full",
+   "double_bridge": true,
+   "colour": "gold",
+   "material": "Металл",
+   "words": [
+    "медный"
+   ],
+   "name": "Giorgio Armani AR 5089 3259"
+  },
+  "127127": {
+   "construction": "acetate",
+   "rim": "full",
+   "double_bridge": false,
+   "colour": "black",
+   "material": "Пластик",
+   "words": [
+    "черный"
+   ],
+   "name": "Agent Provocateur Debie R76"
+  },
+  "59940": {
+   "construction": "metal",
+   "rim": "full",
+   "double_bridge": false,
+   "colour": "silver",
+   "material": "Комби",
+   "words": [
+    "синий"
+   ],
+   "name": "Megapolis 1313 BLUE"
+  },
+  "93970": {
+   "construction": "acetate",
+   "rim": "full",
+   "double_bridge": false,
+   "colour": "brown",
+   "material": "Пластик",
+   "words": [
+    "коричневый"
+   ],
+   "name": "Longchamp LO2677 705"
+  },
+  "158195": {
+   "construction": "metal",
+   "rim": "full",
+   "double_bridge": false,
+   "colour": "gold",
+   "material": "Комби",
+   "words": [
+    "серебро",
+    "черный"
+   ],
+   "name": "Megapolis 1238 GUN"
+  },
+  "11456": {
+   "construction": "acetate",
+   "rim": "full",
+   "double_bridge": false,
+   "colour": "black",
+   "material": "Пластик",
+   "words": [
+    "зеленый",
+    "черный"
+   ],
+   "name": "Ray-Ban JUNIOR RB 1586 3773"
+  },
+  "117513": {
+   "construction": "acetate",
+   "rim": "full",
+   "double_bridge": false,
+   "colour": "blue",
+   "material": "Пластик",
+   "words": [
+    "красный",
+    "синий"
+   ],
+   "name": "Fisher Price FPVN021 BLUE"
+  },
+  "12544": {
+   "construction": "acetate",
+   "rim": "full",
+   "double_bridge": false,
+   "colour": "pink",
+   "material": "Пластик",
+   "words": [],
+   "name": "Bon Bon 3594100 TC13"
+  },
+  "129055": {
+   "construction": "metal",
+   "rim": "full",
+   "double_bridge": false,
+   "colour": "black",
+   "material": "Комби",
+   "words": [
+    "серебро",
+    "синий"
+   ],
+   "name": "Look RTM 6001 C1"
+  },
+  "88677": {
+   "construction": "acetate",
+   "rim": "full",
+   "double_bridge": false,
+   "colour": "brown",
+   "material": "Металл",
+   "words": [
+    "черный"
+   ],
+   "name": "Gotti CY06 BLACK"
+  },
+  "153798": {
+   "construction": "metal",
+   "rim": "full",
+   "double_bridge": false,
+   "colour": "silver",
+   "material": "Металл",
+   "words": [
+    "серебро"
+   ],
+   "name": "Look LE 8843 C4"
+  },
+  "121349": {
+   "construction": "acetate",
+   "rim": "full",
+   "double_bridge": false,
+   "colour": "black",
+   "material": "Пластик",
+   "words": [],
+   "name": "Oliver Peoples OV 5524 1492"
+  },
+  "94406": {
+   "construction": "metal",
+   "rim": "full",
+   "double_bridge": false,
+   "colour": "blue",
+   "material": "Металл",
+   "words": [
+    "белый",
+    "голубой"
+   ],
+   "name": "Moschino MOL561 OJU"
+  },
+  "143097": {
+   "construction": "metal",
+   "rim": "full",
+   "double_bridge": false,
+   "colour": "gold",
+   "material": "Металл",
+   "words": [],
+   "name": "Megapolis 890 BROWN Polarized"
+  },
+  "128242": {
+   "construction": "metal",
+   "rim": "full",
+   "double_bridge": false,
+   "colour": "purple",
+   "material": "Комби",
+   "words": [
+    "фиолетовый"
+   ],
+   "name": "LOOK It 10838 M5"
+  },
+  "70015": {
+   "construction": "metal",
+   "rim": "full",
+   "double_bridge": false,
+   "colour": "gold",
+   "material": "Металл",
+   "words": [],
+   "name": "Look (O) ME 2373 С3"
+  },
+  "115803": {
+   "construction": "metal",
+   "rim": "full",
+   "double_bridge": false,
+   "colour": "gold",
+   "material": "Металл",
+   "words": [],
+   "name": "Lulu Castagnette LFMM141 C61"
+  },
+  "137744": {
+   "construction": "acetate",
+   "rim": "full",
+   "double_bridge": false,
+   "colour": "red",
+   "material": "Пластик",
+   "words": [
+    "бордовый"
+   ],
+   "name": "WEST WV 376 C2"
+  },
+  "73404": {
+   "construction": "metal",
+   "rim": "full",
+   "double_bridge": false,
+   "colour": "blue",
+   "material": "Металл",
+   "words": [
+    "синий"
+   ],
+   "name": "NIK NK 912 6"
+  },
+  "158425": {
+   "construction": "metal",
+   "rim": "full",
+   "double_bridge": false,
+   "colour": "gold",
+   "material": "Металл",
+   "words": [
+    "серебро"
+   ],
+   "name": "Megapolis 25 SILVER"
+  },
+  "128321": {
+   "construction": "acetate",
+   "rim": "full",
+   "double_bridge": false,
+   "colour": "purple",
+   "material": "Комби",
+   "words": [
+    "розовый",
+    "серебро"
+   ],
+   "name": "LOOK It 4963 W2"
+  },
+  "145939": {
+   "construction": "acetate",
+   "rim": "full",
+   "double_bridge": false,
+   "colour": "black",
+   "material": "Пластик",
+   "words": [
+    "черный"
+   ],
+   "name": "AMARCORD AM 260 C1"
+  },
+  "140801": {
+   "construction": "metal",
+   "rim": "full",
+   "double_bridge": false,
+   "colour": "red",
+   "material": "Металл",
+   "words": [
+    "бордовый",
+    "золото"
+   ],
+   "name": "Gotti DEBORA GLB-PUB"
+  },
+  "28782": {
+   "construction": "acetate",
+   "rim": "full",
+   "double_bridge": false,
+   "colour": "red",
+   "material": "Пластик",
+   "words": [
+    "красный",
+    "синий"
+   ],
+   "name": "NANO NAO 820544 красный/синий"
+  }
+ }
+}

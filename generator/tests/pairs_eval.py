@@ -82,6 +82,7 @@ def collect(ids):
         rows.append({"id": k, "style": tq["style"], "construction": front["auto"]["construction"],
                      "squeeze": tq["apparent_aspect"] / true_aspect, "B_front": front["B"],
                      "front_lens": front["lens_contour"], "tq_lens_raw": tq["lens_contour"], "apparent": tq["apparent_aspect"],
+                     "front_outer": front["outer_contour"], "tq_outer_raw": tq["outer_contour"],
                      "temple_cue": tq["temple_cue"]})
         print(f"{k} {tq['style']} squeeze {rows[-1]['squeeze']:.3f}", flush=True)
     return rows

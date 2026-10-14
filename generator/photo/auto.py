@@ -468,7 +468,8 @@ def markup_34(prod, photo_dir, library=None):
             close_px = int(round(close / 600 * w)) | 1 if close else 0
             with mask_params(thresh, close_px):
                 try:
-                    res = threequarter.reconstruct(work, prod["size"], lib)
+                    res = threequarter.reconstruct(work, prod["size"], lib,
+                                                   kind=lambda rim: construction_of(prod.get("material"), rim, from_34=True))
                 except ValueError as e:
                     err = e
                     continue

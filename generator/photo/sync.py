@@ -232,7 +232,7 @@ def update_library(state):
                 ref = json.load(open(os.path.join(catalog.CACHE, k, "ref.json")))
             except (FileNotFoundError, ValueError):
                 continue
-            lib.append(threequarter.plate_entry(k, ref))
+            lib.append(threequarter.plate_entry(k, ref, st.get("construction")))
     dump(threequarter.LIBRARY, lib)
     return len(lib)
 

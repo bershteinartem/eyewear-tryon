@@ -82,10 +82,14 @@ def main():
     print(f"pairs: {len(rows)}, plates in the library: {len(plates)}")
     A = lambda r: float(np.ptp(np.asarray(r["front_lens"])[:, 0]))  # noqa: E731
     lib_of = lambda r: [p for p in plates if p["id"] != r["id"]]  # noqa: E731
+    # the pipeline fits plates of the frame's own construction (threequarter.reconstruct kind=)
+    same = lambda r: [p for p in lib_of(r) if p.get("construction") == r["construction"]] or lib_of(r)  # noqa: E731
     old = score(rows, lambda r: old_way(r, [p["lens"] for p in lib_of(r)], A(r)))
     new = score(rows, lambda r: new_way(r, lib_of(r), A(r)))
+    own = score(rows, lambda r: new_way(r, same(r), A(r)))
     print("averaged snap + smooth rim:", old)
     print("best real plate           :", new)
+    print("same construction plate   :", own)
 
 
 if __name__ == "__main__":

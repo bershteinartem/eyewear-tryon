@@ -215,11 +215,11 @@ def load_plates(path=LIBRARY):
     for e in json.load(open(path)):
         if e.get("outer"):
             out.append({"id": e["id"], "lens": np.asarray(e["lens"], float), "outer": np.asarray(e["outer"], float),
-                        "bridge": e.get("bridge")})
+                        "bridge": e.get("bridge"), "construction": e.get("construction")})
     return out
 
 
-def plate_entry(k, ref):
+def plate_entry(k, ref, construction=None):
     """Library entry of an exact model's measured front (ref.json), unit lens width, lens box centred."""
     lens = np.asarray(ref["lens_contour"], float)
     outer = np.asarray(ref["outer_contour"], float)
@@ -228,6 +228,8 @@ def plate_entry(k, ref):
     e = {"id": k, "lens": np.round((lens[::2] - c) / w, 4).tolist(), "outer": np.round((outer[::3] - c) / w, 4).tolist()}
     if ref.get("bridge"):
         e["bridge"] = {"cy": round(ref["bridge"]["cy"] / w, 4), "h": round(ref["bridge"]["h"] / w, 4)}
+    if construction:
+        e["construction"] = construction
     return e
 
 
@@ -270,8 +272,10 @@ def fit_plate(lens, raw, outer, plates, A):
     return out
 
 
-def reconstruct(img, size, library=None):
-    """Front-view geometry from a 3/4 photo: measure, unshear, convex hull, snap to real fronts."""
+def reconstruct(img, size, library=None, kind=None):
+    """Front-view geometry from a 3/4 photo: measure, unshear, convex hull, fit a real front plate.
+    kind: rim widths (mm) -> construction; the plate then comes from frames of that construction (a metal
+    frame's outer edge is its thin wire, an acetate reconstruction must not get it)."""
     res = measure(img, size)
     raw = np.asarray(res["lens_contour"])
     lens = shear_and_hull(raw, res["squeeze"])
@@ -279,7 +283,13 @@ def reconstruct(img, size, library=None):
     lib = load_plates() if library is None else library
     if lib and isinstance(lib[0], dict) and len(lib) >= SNAP_K:
         # the real front plate that best explains the photo: its lens, outer edge and bridge
-        fit = fit_plate(lens, raw, outer, lib, size["lensWidth"])
+        plates = lib
+        if kind is not None:
+            _, t0, b0 = outer_from_rims(snap(lens, [e["lens"] for e in lib])[0], raw, outer, with_rims=True)
+            cons = kind({"top": t0, "bottom": b0, "median": (t0 + b0) / 2})
+            same = [e for e in lib if e.get("construction") == cons]
+            plates = same if len(same) >= PLATE_PREFILTER else lib
+        fit = fit_plate(lens, raw, outer, plates, size["lensWidth"])
         lens, outer_new, dist = fit["lens"], fit["outer"], fit["dist"]
         _, top, bottom = outer_from_rims(lens, raw, outer, with_rims=True)  # measured rims: construction
         res["plate"] = fit["id"]

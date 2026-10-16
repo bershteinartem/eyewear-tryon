@@ -34,7 +34,7 @@ PHOTO_FINISH = {
     "acetate": {
         "acetate_black": "#16161a", "acetate_tortoise": "#5a3a26", "acetate_havana": "#7a5236",
         "acetate_honey": "#b8782f", "acetate_crystal": "#d9d7d2", "acetate_burgundy": "#5a1a22",
-        "acetate_navy": "#252c44",
+        "acetate_navy": "#252c44", "acetate_tint": "#9fb2c4",
     },
     "metal": {
         "metal_gold": "#c9a25a", "metal_silver": "#b9babd", "metal_gunmetal": "#4a4b4f",
@@ -314,7 +314,31 @@ def _lab(h):
     return cv2.cvtColor(np.uint8([[[int(h[5:7], 16), int(h[3:5], 16), int(h[1:3], 16)]]]), cv2.COLOR_BGR2LAB)[0, 0].astype(float)
 
 
-def finishes_of(construction, colours, photo_hex):
+TRANSLUCENT_P50 = 58.0  # median lightness (L 0..100) of the frame pixels above this: see-through acetate ...
+TRANSLUCENT_MID = (46.0, 85.0, 0.15)  # ... or a mid-light frame whose light end reaches the background
+# Lab distance (0..255 scale) between the dark-half and whole-band rim colours above which the dark half is
+# another part (one-colour see-through rims: 35..37, a coloured temple across the band: 75..120)
+SEE_THROUGH_SPLIT = 55.0
+
+
+def translucency(img):
+    """Does the frame let the white background through? Lightness of every frame pixel on the photo
+    (temples included): a see-through acetate frame is mostly light, with the background showing through;
+    an opaque one is its own colour plus thin glints. Fitted on 100 hand-labelled acetate photos
+    (2026-10-17): 28 of 32 clear or tinted-clear found, 6 of 68 opaque ones taken for clear (gradients,
+    milky pastels). Dark smoked acetate is missed, and looks nearly opaque on the photo too."""
+    from extract import foreground_mask
+    fg = foreground_mask(img) > 0
+    if fg.sum() < 200:
+        return {"translucent": False}
+    L = cv2.cvtColor(img, cv2.COLOR_BGR2LAB)[..., 0][fg].astype(float) * 100 / 255
+    p50, p90, light = float(np.median(L)), float(np.percentile(L, 90)), float((L > 75).mean())
+    lo, hi, share = TRANSLUCENT_MID
+    see = p50 > TRANSLUCENT_P50 or (p50 > lo and p90 > hi and light > share)
+    return {"translucent": bool(see), "p50": round(p50, 1), "p90": round(p90, 1), "light": round(light, 3)}
+
+
+def finishes_of(construction, colours, photo_hex, translucent=False):
     """Front / temples / metal presets plus the material colour. The colour comes from the photo through
     the render calibration (colour.py), so the model looks like the photo; the preset only sets the
     physics: metal, glossy acetate, clear acetate or the tortoise pattern. The shop lists colour words
@@ -333,10 +357,13 @@ def finishes_of(construction, colours, photo_hex):
         return {"front": f, "temples": f, "metal": f, "color": colour.material_colour(photo_hex, "metal"), "photo": photo_hex}
     if words & TORTOISE_WORDS and L < 55:
         out = {"front": "acetate_tortoise", "temples": "acetate_tortoise"}  # a pattern word on a dark rim
-    elif ("прозрачный" in words and L > 55) or (L > 80 and C < 16):  # very light pastel acetate is clear; a dark rim is not, whatever the words
+    elif ("прозрачный" in words and L > 55) or (L > 80 and C < 16) or (translucent and C < 6 and L > 55):
+        # very light pastel or colourless see-through acetate is clear; a dark rim is not, whatever the words
         out = {"front": "acetate_crystal", "temples": "acetate_crystal"}
         if C >= 4:  # a tinted clear acetate: the tint is the colour
             out["color"] = colour.material_colour(photo_hex, "clear")
+    elif translucent and L > 25:  # coloured see-through acetate (a dark rim on a light-trimmed frame is not)
+        out = {"front": "acetate_tint", "temples": "acetate_tint", "color": colour.material_colour(photo_hex, "tint")}
     else:
         out = {"front": "acetate_black", "temples": "acetate_black", "color": colour.material_colour(photo_hex, "glossy")}
     if construction == "browline":
@@ -381,6 +408,7 @@ def markup(prod, photo_dir, front=None, colour_hex=None):
     res["mask"] = {"thresh": thresh, "close_px": close_px}
     debug = res.pop("_debug")
     info = {"photo": i, "front_score": score, "scores": scores, "grey_background": grey, "source": "front"}
+    res["translucency"] = translucency(img)
     _classify(res, prod, colour_hex, info)
     if res["warnings"] and thresh != "sam" and SAM_PARAM in mask_settings():
         # a colour mask that needed heavy gap closing can be wrong where SAM is right: keep the cleaner one
@@ -391,6 +419,7 @@ def markup(prod, photo_dir, front=None, colour_hex=None):
                 alt = None
         if alt is not None:
             alt_debug = alt.pop("_debug")
+            alt["translucency"] = res["translucency"]
             _classify(alt, prod, colour_hex, info)
             if len(alt["warnings"]) < len(res["warnings"]):
                 res, debug = alt, alt_debug
@@ -419,7 +448,13 @@ def _classify(res, prod, colour_hex, auto_info):
     cons = construction_of(prod.get("material"), res["rim_mm"], from_34=auto_info.get("source") == "3/4")
     shape, conf, feats = classify_shape(res["lens_contour"], cons)
     # the darker half of the rim band for every material: the render calibration is measured the same way
-    finish = finishes_of(cons, (prod.get("colors") or []) + (prod.get("main_colors") or []), colour_hex or res["rim_colour"])
+    see = (res.get("translucency") or {}).get("translucent", False)
+    rim_hex = res["rim_colour"]
+    if see and res.get("rim_colour_all") and float(np.linalg.norm(_lab(rim_hex) - _lab(res["rim_colour_all"]))) > SEE_THROUGH_SPLIT:
+        # on see-through acetate the darker half of the band can be another part showing through or crossing
+        # it (a coloured temple on a 3/4 view): the whole band is the frame's own colour then
+        rim_hex = res["rim_colour_all"]
+    finish = finishes_of(cons, (prod.get("colors") or []) + (prod.get("main_colors") or []), colour_hex or rim_hex, translucent=see)
     warnings = []
     if abs(res["DBL_measured"] - res["DBL_listed"]) > 2.0:
         warnings.append(f"bridge measured {res['DBL_measured']} vs listed {res['DBL_listed']}")
@@ -475,6 +510,7 @@ def markup_34(prod, photo_dir, library=None):
                     err = e
                     continue
             debug = res.pop("_debug")
+            res["translucency"] = translucency(img)
             _classify(res, prod, None, {"photo": i, "source": "3/4", "grey_background": grey, "squeeze": round(res["squeeze"], 3),
                                         "snap_distance": res["snap_distance"], "library_size": res["library_size"]})
             if not 1.0 <= res["squeeze"] <= 1.9:

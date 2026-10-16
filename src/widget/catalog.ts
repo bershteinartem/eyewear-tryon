@@ -7,6 +7,7 @@ const FINISHES: FinishPreset[] = [
   'acetate_havana',
   'acetate_honey',
   'acetate_crystal',
+  'acetate_tint',
   'acetate_burgundy',
   'acetate_navy',
   'metal_gold',

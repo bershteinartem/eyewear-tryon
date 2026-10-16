@@ -15,7 +15,7 @@ import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
 CALIB = os.path.join(HERE, "colour-calib.json")
 # finish presets whose physics the calibration grid was rendered with; the others map onto the nearest
-PHYSICS = {"metal": "metal_silver", "glossy": "acetate_black", "clear": "acetate_crystal"}
+PHYSICS = {"metal": "metal_silver", "glossy": "acetate_black", "clear": "acetate_crystal", "tint": "acetate_tint"}
 
 _cache = {}
 

@@ -28,13 +28,13 @@ OUT = os.path.join(ROOT, "assets-src", "sync", "bench")
 # what the widget renders for a preset without a colour override (src/core/render/materials.ts FINISHES)
 WIDGET = {
     "acetate_black": "#0a0a0b", "acetate_tortoise": "tortoise", "acetate_havana": "tortoise",
-    "acetate_honey": "#c9792c", "acetate_crystal": "crystal", "acetate_burgundy": "#4a0d14", "acetate_navy": "#232a3e",
+    "acetate_honey": "#c9792c", "acetate_crystal": "crystal", "acetate_tint": "#9fb2c4", "acetate_burgundy": "#4a0d14", "acetate_navy": "#232a3e",
     "metal_gold": "#ffe39e", "metal_silver": "#f5f4f1", "metal_gunmetal": "#4a4b4f", "metal_rose": "#f5d4c2",
     "metal_black": "#1c1c1f",
 }
 # label word -> family
 FAMILY = {"silver": "grey", "tortoise": "brown"}
-TRANSPARENT = ("acetate_crystal", "acetate_honey")
+TRANSPARENT = ("acetate_crystal", "acetate_honey", "acetate_tint")
 
 
 def shown_family(st):
@@ -54,7 +54,7 @@ def shown_family(st):
         # a tinted transparent acetate: the tint is the colour, a near-white one reads as crystal
         if not col or colour.chroma(col) < 6:
             return "crystal"
-        return family(colour.rendered_colour(col, "clear"))
+        return family(colour.rendered_colour(col, "tint" if f == "acetate_tint" else "clear"))
     return family(colour.rendered_colour(col or w, "metal" if metal else "glossy"), metal=metal)
 
 

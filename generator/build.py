@@ -100,6 +100,7 @@ PRESETS = {
     # frame at runtime, these only make the GLB look right on its own
     "acetate_havana": dict(base=(1, 1, 1), tex="havana", rough=0.1, coat=1.0, coat_rough=0.02),
     "acetate_crystal": dict(base=(0.89, 0.87, 0.83), rough=0.04, coat=1.0, coat_rough=0.02, transmission=0.92),
+    "acetate_tint": dict(base=(0.62, 0.70, 0.77), rough=0.05, coat=1.0, coat_rough=0.02, transmission=0.6),
     "acetate_burgundy": dict(base=(0.066, 0.008, 0.012), rough=0.1, coat=1.0, coat_rough=0.02, transmission=0.25),
     "metal_gunmetal": dict(base=(0.07, 0.07, 0.08), metallic=1.0, rough=0.24),
     "metal_rose": dict(base=(0.91, 0.66, 0.54), metallic=1.0, rough=0.22),

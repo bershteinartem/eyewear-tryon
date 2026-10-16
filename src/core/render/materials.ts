@@ -21,6 +21,7 @@ export type FinishPreset =
   | 'acetate_havana'
   | 'acetate_honey'
   | 'acetate_crystal'
+  | 'acetate_tint'
   | 'acetate_burgundy'
   | 'acetate_navy'
   | 'metal_gold'
@@ -49,6 +50,8 @@ export const FINISHES: Record<FinishPreset, FinishDef> = {
   acetate_havana: { color: '#e6ddd4', roughness: 0.1, texture: 'havana' },
   acetate_honey: { color: '#c9792c', roughness: 0.07, transmission: 0.55, attenuation: '#b8641c' },
   acetate_crystal: { color: '#f2f0ea', roughness: 0.04, transmission: 0.92, attenuation: '#e8e2d2' },
+  // coloured see-through acetate: the variant colour is both the surface and the attenuation tint
+  acetate_tint: { color: '#9fb2c4', roughness: 0.05, transmission: 0.6, attenuation: '#9fb2c4' },
   acetate_burgundy: { color: '#4a0d14', roughness: 0.1, transmission: 0.25, attenuation: '#5a0b14' },
   // matte navy injected acetate (Ray-Ban RB 7235 class): rough, almost no clear coat
   acetate_navy: { color: '#232a3e', roughness: 0.45, matte: true },

@@ -54,6 +54,7 @@ BLENDER = os.environ.get("BLENDER", "/Applications/Blender.app/Contents/MacOS/Bl
 FINISH_RU = {
     "acetate_black": "Чёрный", "acetate_tortoise": "Черепаховый", "acetate_havana": "Гавана", "acetate_honey": "Медовый",
     "acetate_crystal": "Прозрачный", "acetate_burgundy": "Бордовый", "acetate_navy": "Тёмно-синий",
+    "acetate_tint": "Полупрозрачный",
     "metal_gold": "Золото", "metal_silver": "Серебро", "metal_gunmetal": "Графит", "metal_rose": "Розовое золото",
     "metal_black": "Чёрный металл",
 }
@@ -204,7 +205,8 @@ def product_extras(p, d, res, debug, work, src=None):
     a = res["auto"]
     # never from a retailer's photo: those are for measurements only and are not published
     own_photo = not src or src.get("kind") == "sibling"
-    if own_photo and a.get("source") == "front" and "L" in debug and a["construction"] != "metal" and a["finish"]["front"] != "acetate_crystal":
+    if own_photo and a.get("source") == "front" and "L" in debug and a["construction"] != "metal" \
+            and a["finish"]["front"] not in ("acetate_crystal", "acetate_tint"):  # see-through: one tint, no baked photo
         tex, box = texture.make(work, debug, res)
         os.makedirs(os.path.join(PUBLIC, "tex"), exist_ok=True)
         cv2.imwrite(os.path.join(PUBLIC, "tex", f"{p['id']}.jpg"), tex, [cv2.IMWRITE_JPEG_QUALITY, 82])

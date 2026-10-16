@@ -72,6 +72,12 @@ def main():
     ok &= check("light pink acetate: clear, pink tint", f["front"] == "acetate_crystal" and colour.lab(f["color"])[1] > 4, str(f))
     f = auto.finishes_of("acetate", ["синий"], "#2a3550")
     ok &= check("blue acetate stays blue", colour.lab(f["color"])[2] < -10, str(f))
+    f = auto.finishes_of("acetate", ["синий"], "#87b3ea", translucent=True)
+    ok &= check("see-through blue acetate: tinted, blue", f["front"] == "acetate_tint" and colour.lab(f["color"])[2] < -10, str(f))
+    f = auto.finishes_of("acetate", ["черный"], "#242323", translucent=True)
+    ok &= check("dark rim on a light-trimmed frame stays opaque", f["front"] == "acetate_black", str(f))
+    f = auto.finishes_of("acetate", ["серый"], "#b8b6b4", translucent=True)
+    ok &= check("see-through colourless acetate: clear", f["front"] == "acetate_crystal", str(f))
     f = auto.finishes_of("browline", ["черный", "золото"], "#111111")
     ok &= check("browline black brow, gold metal", f["front"] == "acetate_black" and f["metal"] == "metal_gold", str(f))
 

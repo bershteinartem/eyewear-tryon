@@ -61,9 +61,13 @@ SEMI_RATIO = 0.5    # ... bottom contrast below this share of the top one: no ri
 SEMI_MAX = 100.0    # ... and faint in absolute terms ...
 SEMI_CHROMA = 12.0  # ... and neutral: a lens edge or a nylon line, not a light gold or coloured wire
 FAINT = 24.0        # contrast below this all round: no visible rim at all
+# acetate: a clear or two-tone kids' front also reads light below the lens, but its rim stays visible at the
+# sides; a real semi-rimless acetate brow fades out there (2 of 2 labelled, 6 of 6 false in a catalogue sample)
+SEMI_ACETATE_SIDE = 0.45
+SEMI_ACETATE_CHROMA = 7.0
 
 
-def rim_type(img, cx, cy, theta, r_in, r_out):
+def rim_type(img, cx, cy, theta, r_in, r_out, acetate=False):
     """('full' | 'semi' | 'none', {sector: median contrast, 'bottom_chroma': ...}). Thresholds fitted on
     the hand-labelled frames (generator/tests/bench-labels.json)."""
     c, ch = rim_contrast(img, cx, cy, theta, r_in, r_out)
@@ -75,6 +79,8 @@ def rim_type(img, cx, cy, theta, r_in, r_out):
     if top < FAINT and bottom < FAINT:
         return "none", s
     if top > SEMI_TOP and bottom < SEMI_MAX and bottom < SEMI_RATIO * top and s["bottom_chroma"] < SEMI_CHROMA:
+        if acetate and not (s["temporal"] < SEMI_ACETATE_SIDE * top and s["bottom_chroma"] < SEMI_ACETATE_CHROMA):
+            return "full", s
         return "semi", s
     return "full", s
 

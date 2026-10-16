@@ -170,6 +170,7 @@ def spec_for(ref_path, res, specs):
         if cons == "acetate":  # an acetate bar over a semi-rimless lens: the browline brow without its wire
             spec["construction"] = "browline"
             spec.setdefault("brow_cut", 0.0)
+            spec.setdefault("pads", {"y": -3.0})  # browline fronts sit on pad arms; acetate bases have none
             b = spec.get("bridge", {})
             spec["bridge"] = {**b, "y": b.get("y", b.get("cy", 6.0)), "rise": b.get("rise", 1.8)}
     if topo.get("top_bar"):
@@ -622,7 +623,7 @@ def silhouette_qa(keys, state, cur):
             items.append((k, photo, cur[k]["size"]))
     if not items:
         return
-    res = silhouette.check(items, RAW_MODELS)
+    res = silhouette.check(items, RAW_MODELS, rims={k: state[k].get("rim") for k, _, _ in items})
     down = flagged = 0
     for k, r in res.items():
         st = state[k]

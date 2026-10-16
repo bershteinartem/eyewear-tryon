@@ -403,7 +403,8 @@ def _topology(res, debug, work, front_view):
     """Rim type (full / semi / none) and double bridge (topology.py) on the measured photo."""
     import topology
     d = debug["L"] if front_view else debug
-    rim, contrast = topology.rim_type(work, d["cx"], d["cy"], np.asarray(d["theta"]), np.asarray(d["r_in"]), np.asarray(d["r_out"]))
+    rim, contrast = topology.rim_type(work, d["cx"], d["cy"], np.asarray(d["theta"]), np.asarray(d["r_in"]), np.asarray(d["r_out"]),
+                                      acetate=res["auto"]["construction"] == "acetate")
     top_bar = None
     # acetate fronts are one plate: a keyhole bridge also splits the midline column, so only metal bridges
     # front views only: on a 3/4 view the far temple crosses the bridge column and reads as a second
@@ -478,6 +479,10 @@ def markup_34(prod, photo_dir, library=None):
                                         "snap_distance": res["snap_distance"], "library_size": res["library_size"]})
             if not 1.0 <= res["squeeze"] <= 1.9:
                 res["warnings"].append(f"implausible 3/4 angle (squeeze {res['squeeze']:.2f})")
+            # a lens under half as high as wide: 0.6% of exact fronts, 1.2% of 3/4 reconstructions (a missed
+            # yaw squashes the height), so on a 3/4 view it is more likely the measurement
+            if res["B"] / res["A"] < 0.52:
+                res["warnings"].append(f"lens too flat for a 3/4 reconstruction (B/A {res['B'] / res['A']:.2f})")
             if res["snap_distance"] is None:
                 res["warnings"].append("no library of real fronts to check the shape against")
             elif res["snap_distance"] > SNAP_MAX:

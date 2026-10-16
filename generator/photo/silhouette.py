@@ -71,10 +71,17 @@ def _chamfer(a, b):
     return float(0.5 * (d.min(1).mean() + d.min(0).mean()))
 
 
-def compare(p, r):
-    """Penalty (0 = identical) of the render's near-lens profile against the photo's (both from _profile)."""
+def compare(p, r, rim="full"):
+    """Penalty (0 = identical) of the render's near-lens profile against the photo's (both from _profile).
+    Semi-rimless / rimless: below the lens the photo shows only a faint edge, so the opening measured there
+    is not the lens; only the upper half of the opening and the top rim are compared."""
     if not p or not r:
         return None
+    if rim != "full":
+        top = lambda q: q[q[:, 1] > 0]  # noqa: E731  (y up, opening centred)
+        shape = _chamfer(top(p["lens"]), top(r["lens"]))
+        rims = abs(r["top"] - p["top"])
+        return {"shape": round(shape, 4), "aspect": None, "rims": round(rims, 3), "penalty": round(shape * 10 + rims, 3)}
     shape = _chamfer(p["lens"], r["lens"])  # in lens widths
     aspect = abs(r["aspect"] - p["aspect"]) / p["aspect"]
     rims = max(abs(r["top"] - p["top"]), abs(r["bottom"] - p["bottom"]))
@@ -121,10 +128,10 @@ def _pool_map(fn, items, workers):
         return list(ex.map(fn, items, chunksize=4))
 
 
-def check(items, glb_dir, work_dir=None, workers=4):
+def check(items, glb_dir, work_dir=None, workers=4, rims=None):
     """items: [(id, photo path, size)] -> {id: {"penalty", "shape", "aspect", "rims", "yaw", "elev"}};
     penalty None when the photo or the render can't be measured. One Blender run renders every model at
-    its photo's angle; photos and renders are measured in `workers` processes."""
+    its photo's angle; photos and renders are measured in `workers` processes. rims: {id: rim type}."""
     work_dir = work_dir or tempfile.mkdtemp(prefix="ewt-sil-")
     sizes = {k: size for k, _, size in items}
     out = {k: {"penalty": None} for k, _, _ in items}
@@ -145,7 +152,7 @@ def check(items, glb_dir, work_dir=None, workers=4):
     for k, profs in _pool_map(_render_job, rjobs, workers):
         best = None
         for e, rp in profs.items():
-            c = compare(views[k][0], rp)
+            c = compare(views[k][0], rp, (rims or {}).get(k) or "full")
             if c and (best is None or c["penalty"] < best["penalty"]):
                 best = dict(c, elev=e)
         out[k] = dict(best or {"penalty": None}, yaw=round(views[k][1], 1))

@@ -9,11 +9,11 @@
   <string>ru.eyewear.watch</string>
   <key>ProgramArguments</key>
   <array>
-    <string>/Users/art/Developer/eyewear-tryon/generator/.venv/bin/python</string>
-    <string>/Users/art/Developer/eyewear-tryon/generator/photo/watch.py</string>
+    <string>__REPO__/generator/.venv/bin/python</string>
+    <string>__REPO__/generator/photo/watch.py</string>
   </array>
   <key>WorkingDirectory</key>
-  <string>/Users/art/Developer/eyewear-tryon</string>
+  <string>__REPO__</string>
   <key>EnvironmentVariables</key>
   <dict>
     <key>PATH</key>
@@ -24,8 +24,8 @@
   <key>RunAtLoad</key>
   <true/>
   <key>StandardOutPath</key>
-  <string>/Users/art/Developer/eyewear-tryon/assets-src/sync/watch.log</string>
+  <string>__REPO__/assets-src/sync/watch.log</string>
   <key>StandardErrorPath</key>
-  <string>/Users/art/Developer/eyewear-tryon/assets-src/sync/watch.log</string>
+  <string>__REPO__/assets-src/sync/watch.log</string>
 </dict>
 </plist>

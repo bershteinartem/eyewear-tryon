@@ -60,11 +60,10 @@ npm run package:wp  # dist/eyewear-tryon-wp.zip: плагин WordPress с ви�
 
 Получить их можно двумя способами:
 
-1. **Готовый архив** `eyewear-sku-2026-12-10.tar.gz` (880 МБ, 4471 оправа) лежит в [релизе на GitHub](https://github.com/bershteinartem/eyewear-tryon/releases/tag/models-2026-12-10). Скачать и распаковать:
+1. **Готовый архив** `eyewear-sku-2026-12-10.tar.gz` (880 МБ, 4471 оправа) передаётся вместе с этим репозиторием. Распаковка:
 
    ```bash
-   curl -L -o eyewear-sku.tar.gz https://github.com/bershteinartem/eyewear-tryon/releases/download/models-2026-12-10/eyewear-sku-2026-12-10.tar.gz
-   tar -xzf eyewear-sku.tar.gz -C public/    # получится public/sku/
+   tar -xzf eyewear-sku-2026-12-10.tar.gz -C public/    # получится public/sku/
    ```
 
 2. **Собрать генератором с нуля**, около суток на 4 процессах (документ 2):
@@ -121,7 +120,7 @@ EyewearTryOn.on('error', (d) => goal('tryon_error', d));             // каме
 
 ```bash
 npm install && npm run assets
-tar -xzf eyewear-sku.tar.gz -C public/   # модели из релиза, если ещё не распакованы
+tar -xzf eyewear-sku-2026-12-10.tar.gz -C public/   # модели, если ещё не распакованы
 npm run dev                                          # открыть http://localhost:5173
 ```
 

@@ -10,7 +10,8 @@
     "assets": "node scripts/copy-mediapipe.mjs",
     "build:site": "vite build",
     "package:wp": "npm run build && node scripts/package-wp.mjs",
-    "sync": "generator/.venv/bin/python generator/photo/sync.py"
+    "sync": "generator/.venv/bin/python generator/photo/sync.py",
+    "fetch-sku": "node scripts/fetch-sku.mjs"
   },
   "license": "ISC",
   "description": "Realistic 3D eyewear virtual try-on widget with face-shape and size recommendations",

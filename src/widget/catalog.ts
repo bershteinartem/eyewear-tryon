@@ -50,6 +50,8 @@ export interface Product {
   approximateModel: boolean;
   /** how the model was made: from a front photo, rebuilt from a 3/4 photo, or the base shape */
   modelSource?: 'exact' | 'reconstructed' | 'base';
+  /** hard for photo-to-3D: see-through acetate or a semi-/rimless frame; the widget adds a note */
+  difficulty?: 'transparent' | 'rimless';
   variants: Variant[];
 }
 
@@ -119,6 +121,7 @@ export function parseProduct(raw: unknown): { product: Product | null; errors: s
       model: str(p.model) ? p.model : undefined,
       approximateModel: p.approximateModel === false ? false : true,
       modelSource: p.modelSource === 'exact' || p.modelSource === 'reconstructed' || p.modelSource === 'base' ? p.modelSource : undefined,
+      difficulty: p.difficulty === 'transparent' || p.difficulty === 'rimless' ? p.difficulty : undefined,
       variants,
     },
     errors,

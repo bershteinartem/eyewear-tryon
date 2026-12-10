@@ -24,4 +24,13 @@ describe('catalog', () => {
     expect(out[0].approximateModel).toBe(true);
     expect(warn).toHaveBeenCalledTimes(2);
   });
+  it('keeps the difficulty flag of hard frames and drops unknown values', () => {
+    const v = [{ id: 'c', name: 'Crystal', front: 'acetate_crystal' }];
+    const out = parseCatalog([
+      { id: 't', name: 'T', shape: 'round', difficulty: 'transparent', variants: v },
+      { id: 'r', name: 'R', shape: 'oval', difficulty: 'rimless', variants: v },
+      { id: 'x', name: 'X', shape: 'oval', difficulty: 'weird', variants: v },
+    ]);
+    expect(out.map((p) => p.difficulty)).toEqual(['transparent', 'rimless', undefined]);
+  });
 });

@@ -776,7 +776,9 @@ export class TryOnModal {
     this.q('[data-act=cart]').textContent = price ? `${RU.addToCart} · ${price}` : RU.addToCart;
     // base shape: the shape is approximate; rebuilt from a 3/4 photo: close, said softly; exact: no note
     const note = this.q('.disclaimer:not(.fit-note)');
-    const text = this.product.approximateModel ? RU.approxModel : this.product.modelSource === 'reconstructed' ? RU.approxPhoto : '';
+    const base = this.product.approximateModel ? RU.approxModel : this.product.modelSource === 'reconstructed' ? RU.approxPhoto : '';
+    // see-through acetate renders worst of all: say so even when the outline is exact
+    const text = this.product.difficulty === 'transparent' ? [base, RU.transparentNote].filter(Boolean).join(' ') : base;
     note.textContent = text;
     note.hidden = !text;
     this.renderFitNote();

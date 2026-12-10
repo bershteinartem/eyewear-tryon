@@ -78,6 +78,7 @@ final class Eyewear_TryOn_Plugin {
 			'accent'      => '',
 			'label'       => 'Примерить онлайн',
 			'auto_button' => '1',
+			'catalog_url' => '',
 		);
 		$saved = get_option(self::OPT, array());
 		return wp_parse_args(is_array($saved) ? $saved : array(), $defaults);
@@ -106,6 +107,8 @@ final class Eyewear_TryOn_Plugin {
 		$out['accent'] = preg_match('/^(#[0-9a-fA-F]{3,8}|oklch\([0-9.\s%]+\)|rgb\([0-9,\s]+\))$/', $accent) ? $accent : '';
 		$out['label'] = isset($in['label']) ? sanitize_text_field($in['label']) : 'Примерить онлайн';
 		$out['auto_button'] = !empty($in['auto_button']) ? '1' : '0';
+		$out['catalog_url'] = isset($in['catalog_url']) ? esc_url_raw(trim($in['catalog_url'])) : '';
+		delete_transient('ewt_catalog_ids');
 		return $out;
 	}
 
@@ -137,6 +140,13 @@ final class Eyewear_TryOn_Plugin {
 					<tr>
 						<th scope="row"><label for="ewt-label">Текст кнопки</label></th>
 						<td><input id="ewt-label" class="regular-text" type="text" name="<?php echo esc_attr(self::OPT); ?>[label]" value="<?php echo esc_attr($o['label']); ?>" /></td>
+					</tr>
+					<tr>
+						<th scope="row"><label for="ewt-catalog">Готовый каталог 3D-оправ</label></th>
+						<td>
+							<input id="ewt-catalog" class="regular-text" type="url" name="<?php echo esc_attr(self::OPT); ?>[catalog_url]" value="<?php echo esc_attr($o['catalog_url']); ?>" placeholder="https://euro-optica.ru/sku/catalog.json" />
+							<p class="description">catalog.json от генератора каталога (generator/photo/sync.py). Если заполнено, кнопка появляется у всех товаров из этого каталога, а блок «Примерка очков: оправа» в товаре не нужен. Пусто: каталог собирается из блоков в товарах.</p>
+						</td>
 					</tr>
 					<tr>
 						<th scope="row">Кнопка в карточке товара</th>
@@ -322,10 +332,42 @@ final class Eyewear_TryOn_Plugin {
 
 	// ------------------------------------------------------------------ front end
 
+	/** ids of the products in the external catalogue (catalog_url), cached for 10 minutes */
+	private static function external_ids() {
+		$ids = get_transient('ewt_catalog_ids');
+		if (is_array($ids)) {
+			return $ids;
+		}
+		$o = self::options();
+		$ids = array();
+		$res = wp_remote_get($o['catalog_url'], array('timeout' => 15));
+		if (!is_wp_error($res) && 200 === (int) wp_remote_retrieve_response_code($res)) {
+			$data = json_decode(wp_remote_retrieve_body($res), true);
+			$list = isset($data['products']) && is_array($data['products']) ? $data['products'] : (is_array($data) ? $data : array());
+			foreach ($list as $p) {
+				if (isset($p['id'])) {
+					$ids[(string) $p['id']] = true;
+				}
+			}
+		}
+		// a failed fetch is retried in a minute instead of hiding every button for 10
+		set_transient('ewt_catalog_ids', $ids, $ids ? 10 * MINUTE_IN_SECONDS : MINUTE_IN_SECONDS);
+		return $ids;
+	}
+
+	/** does this product take part in the try-on: listed in the external catalogue, or has a frame shape */
+	public static function in_tryon($id) {
+		$o = self::options();
+		if ($o['catalog_url']) {
+			return isset(self::external_ids()[(string) $id]);
+		}
+		return (bool) get_post_meta($id, self::META_SHAPE, true);
+	}
+
 	public static function shortcode($atts) {
 		$a = shortcode_atts(array('product' => '', 'label' => ''), $atts, 'eyewear_tryon');
 		$id = $a['product'] ? absint($a['product']) : get_the_ID();
-		if (!$id || !get_post_meta($id, self::META_SHAPE, true)) {
+		if (!$id || !self::in_tryon($id)) {
 			return '';
 		}
 		$o = self::options();
@@ -354,7 +396,7 @@ final class Eyewear_TryOn_Plugin {
 		}
 		$config = array(
 			'assets'   => $o['assets_url'],
-			'catalog'  => rest_url('eyewear-tryon/v1/catalog'),
+			'catalog'  => $o['catalog_url'] ? $o['catalog_url'] : rest_url('eyewear-tryon/v1/catalog'),
 			'wcAjax'   => class_exists('WC_AJAX') ? WC_AJAX::get_endpoint('add_to_cart') : '',
 			'cartUrl'  => function_exists('wc_get_cart_url') ? wc_get_cart_url() : '',
 		);

@@ -46,6 +46,7 @@ from extract import draw_debug  # noqa: E402
 SYNC = os.path.join(ROOT, "assets-src", "sync")
 STATE = os.path.join(SYNC, "state.json")
 CATALOG_RAW = os.path.join(SYNC, "catalog.json")
+SEE_THROUGH = ("acetate_crystal", "acetate_tint")
 REVIEW = os.path.join(SYNC, "needs_review.json")
 RAW_MODELS = os.path.join(SYNC, "models-raw")
 PUBLIC = os.path.join(ROOT, "public", "sku")
@@ -697,6 +698,12 @@ def product_entry(k, p, st, models_url):
         "url": p.get("url"), "size": size, "approximateModel": st.get("tier") == "base",
         "modelSource": st.get("tier", "exact"), "variants": [variant],
     }
+    # hard frames for photo-to-3D: see-through acetate (the background shows through the rim, so the
+    # outline and the colour are rough) and semi-/rimless frames (no closed rim, always the base model)
+    if f in SEE_THROUGH or variant["temples"] in SEE_THROUGH:
+        out["difficulty"] = "transparent"
+    elif st.get("rim") in ("semi", "none"):
+        out["difficulty"] = "rimless"
     if st.get("tier") != "base":
         out["model"] = f"{models_url}{k}.glb"
     if p["images"]:
